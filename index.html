@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ff7a6b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Soap Factory">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<script src="i18n.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Soap Factory</title>
+<meta name="claude:search" content="Soap Factory: تطبيق ألعاب على طابع الصابون النابلسي والزيتون، فيه لعبتين: Soap Crush (لعبة تطابق) وحمّام زيتونة (لعبة حفر وتوصيل مي). التطبيق بيعدّ دقائق اللعب والمراحل، وبيفتح إنجازات وكوبونات خصم. ألوان باستيل زي روائح الصابون. Soap Factory game hub with achievements and rewards.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: حلو ومبهج، كأنك داخل محل صابون نابلسي فاخر مليان روائح
+   IDEA: كل لون هو ريحة صابونة: عسل، منت، ورد، خزامى، وزيت زيتون، وفقاعات صابون بتطير بالخلفية
+   PICTURE: مشهد المصنع وقت الغروب، وبطاقات الألعاب كأنها علب صابون ملوّنة
+   COLOUR and TYPE: خلفية كريمية دافية ونقاط ألوان باستيل، ومرجاني وعسلي للأزرار؛ Lalezar وTajawal
+   LAYOUT: عمود تطبيق بعرض موبايل، وشريط تبويبات عايم تحت */
+:root{color-scheme:light dark;
+ --bg:light-dark(#fff7ec,#10181a);--card:light-dark(rgba(255,255,255,.82),rgba(28,38,40,.82));--ink:light-dark(#2e2a24,#f4eee2);--soft:light-dark(#857c6a,#aeb3a6);--edge:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.08));
+ --honey:#f6b73c;--coral:#ff7a6b;--mint:#4fc7a0;--rose:#ff8fab;--lav:#9b86f0;--olive:#6f9a2e;--sky:#6cbff0;--cream:#fff3d6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.55 Tajawal,"Segoe UI",Tahoma,sans-serif;overflow-x:clip;min-height:100vh;background:
+ radial-gradient(60% 40% at 100% 0%,light-dark(#ffe0c2,#2b2418) 0,transparent 70%),radial-gradient(50% 35% at 0% 18%,light-dark(#d7f5e8,#12302a) 0,transparent 70%),radial-gradient(60% 40% at 100% 70%,light-dark(#ffe1ea,#2a1a22) 0,transparent 70%),radial-gradient(50% 40% at 0% 100%,light-dark(#fff0c4,#2a2612) 0,transparent 70%),var(--bg);background-attachment:fixed}
+h1,h2,h3{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;line-height:1.1;margin:0}
+button{font:700 16px Tajawal,sans-serif;cursor:pointer;min-height:44px;border-radius:16px;border:0;padding:0 18px}
+button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.grad{background:linear-gradient(135deg,var(--coral),var(--honey));color:#fff;box-shadow:0 6px 16px rgba(255,122,107,.4),inset 0 1px 0 rgba(255,255,255,.5)}
+.bubbles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.bubbles i{position:absolute;bottom:-80px;border-radius:50%;background:radial-gradient(circle at 30% 28%,rgba(255,255,255,.95) 0 10%,rgba(255,255,255,.15) 30%,transparent 62%),conic-gradient(from 40deg,rgba(255,143,171,.35),rgba(108,191,240,.35),rgba(79,199,160,.35),rgba(246,183,60,.35),rgba(255,143,171,.35));-webkit-mask:radial-gradient(circle,transparent 58%,#000 60%);mask:radial-gradient(circle,transparent 58%,#000 60%);animation:float linear infinite;opacity:.8}
+.bubbles i::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.7)}
+@keyframes float{to{transform:translate(var(--dx),-115vh)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="mGloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#8f7a3a" stop-opacity=".18"/></linearGradient>
+<radialGradient id="zG" cx=".34" cy=".26" r=".9"><stop offset="0" stop-color="#e6f39a"/><stop offset=".3" stop-color="#b1c94f"/><stop offset=".68" stop-color="#7b9a2c"/><stop offset="1" stop-color="#4a6418"/></radialGradient>
+<linearGradient id="lf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a9c866"/><stop offset="1" stop-color="#4f6d24"/></linearGradient>
+<linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f47"/><stop offset=".55" stop-color="#111"/><stop offset="1" stop-color="#2b2016"/></linearGradient>
+<linearGradient id="stg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#ffc83a"/><stop offset="1" stop-color="#e08a00"/></linearGradient>
+<pattern id="kf" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#f6f3ea"/><path d="M0 3.5H7M3.5 0V7" stroke="#1d1d1d" stroke-width="1.1"/><path d="M0 0L7 7M7 0L0 7" stroke="#1d1d1d" stroke-width=".55" opacity=".55"/></pattern>
+<radialGradient id="bgL" cx=".35" cy=".3"><stop offset="0" stop-color="#efe9ff"/><stop offset=".55" stop-color="#b9a6ff"/><stop offset="1" stop-color="#7a62d8"/></radialGradient><radialGradient id="bgH" cx=".35" cy=".3"><stop offset="0" stop-color="#fff6c9"/><stop offset=".55" stop-color="#ffcf5a"/><stop offset="1" stop-color="#e89a10"/></radialGradient><radialGradient id="bgR" cx=".35" cy=".3"><stop offset="0" stop-color="#ffe6ee"/><stop offset=".55" stop-color="#ff9fb8"/><stop offset="1" stop-color="#ff5f86"/></radialGradient><radialGradient id="bgM" cx=".35" cy=".3"><stop offset="0" stop-color="#e2fbf1"/><stop offset=".55" stop-color="#7fe0bf"/><stop offset="1" stop-color="#2fae86"/></radialGradient><radialGradient id="hSk" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#f2c39a"/><stop offset=".7" stop-color="#d4956a"/><stop offset="1" stop-color="#b0724c"/></radialGradient>
+<linearGradient id="hAb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1d140d"/><stop offset=".35" stop-color="#4a3424"/><stop offset=".65" stop-color="#3a2819"/><stop offset="1" stop-color="#160f09"/></linearGradient>
+<linearGradient id="hBd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfaf6"/><stop offset=".6" stop-color="#dedad2"/><stop offset="1" stop-color="#b8b3a9"/></linearGradient>
+<linearGradient id="hPd" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a4f25"/><stop offset=".5" stop-color="#b07a42"/><stop offset="1" stop-color="#6b4420"/></linearGradient>
+
+
+
+<linearGradient id="bSp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#efdcae"/></linearGradient></defs></svg>
+<div class="bubbles" id="bubbles" aria-hidden="true"></div>
+
+<style>
+.app{max-width:540px;margin:0 auto;min-height:100vh;padding:0 0 110px;position:relative;z-index:1}
+.top{display:flex;align-items:center;gap:12px;padding:max(16px,env(safe-area-inset-top)) 18px 10px}
+.logo{width:52px;height:52px;flex:none;filter:drop-shadow(0 6px 10px rgba(255,122,107,.3))}
+.top h1{font-size:38px;letter-spacing:.5px;background:linear-gradient(90deg,var(--coral),var(--honey) 60%,var(--mint));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.06))}
+.top p{margin:0;font-size:13px;color:var(--soft);font-weight:700}
+.langb{border:0;cursor:pointer;font:800 13px Tajawal,sans-serif;white-space:nowrap;color:var(--ink,#2e2a24);min-height:40px;padding:6px 12px}
+.chip{margin-inline-start:auto;display:flex;align-items:center;gap:6px;background:var(--card);border-radius:99px;padding:7px 14px;font:400 21px/1 Lalezar,sans-serif;white-space:nowrap;box-shadow:0 6px 18px rgba(246,183,60,.25),inset 0 0 0 1px var(--edge);backdrop-filter:blur(8px)}
+.chip svg{width:22px;height:22px}
+.tab{display:none;padding:0 16px}.tab.on{display:block;animation:in .35s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.glass{background:var(--card);border-radius:28px;box-shadow:0 14px 34px light-dark(rgba(180,120,60,.16),rgba(0,0,0,.35)),inset 0 0 0 1.5px var(--edge);backdrop-filter:blur(14px)}
+</style>
+<div class="app">
+<header class="top">
+  <svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="lgT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#ffe7b8"/></linearGradient></defs><rect x="8" y="18" width="84" height="76" rx="20" fill="#e9a94a"/><rect x="8" y="8" width="84" height="76" rx="20" fill="url(#lgT)"/><rect x="16" y="13" width="68" height="13" rx="6.5" fill="#fff" opacity=".85"/><path d="M28 66V46l12 8V46l12 8V36h11v30Z" fill="#ff7a6b"/><path d="M28 66h35" stroke="#e05a4b" stroke-width="3"/><circle cx="72" cy="28" r="6" fill="none" stroke="#4fc7a0" stroke-width="3"/><circle cx="80" cy="16" r="3.5" fill="none" stroke="#6cbff0" stroke-width="2.5"/></svg>
+  <div><h1 dir="ltr">Soap Factory</h1><p>العبوا، اجمعوا إنجازات، وافتحوا خصومات</p></div>
+  <div class="chip" title="دقائق اللعب"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" fill="#fff3d6" stroke="#f6b73c" stroke-width="2.5"/><path d="M12 9v4l3 2" stroke="#ff7a6b" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg><span id="minTop">0</span> د</div>
+  <button class="chip langb" id="langBtn" type="button" aria-label="اللغة"></button>
+</header>
+
+<style>
+.hero{position:relative;border-radius:32px;overflow:hidden;aspect-ratio:16/10.5;margin:6px 0 22px;box-shadow:0 18px 40px rgba(255,122,107,.28),inset 0 0 0 2px rgba(255,255,255,.6)}
+.hero>svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .chS,.hero .chZ,.hero .chH,.hero .chB{position:absolute;bottom:3%;width:22%;aspect-ratio:160/176;filter:drop-shadow(0 8px 8px rgba(80,40,20,.25))}
+.hero .chS{right:1%}.hero .chZ{left:1%}.hero .chH{left:52%;bottom:1%;aspect-ratio:160/184}.hero .chB{left:26%;bottom:2%;aspect-ratio:160/188}
+@keyframes skate{0%,100%{transform:translateX(-10%) rotate(-3deg)}50%{transform:translateX(10%) rotate(3deg)}}
+.hero .ms{width:100%;height:100%;overflow:visible}
+.sb{position:absolute;z-index:4;background:#fff;color:#2e2a24;border-radius:18px;padding:8px 12px;font-weight:800;font-size:14px;line-height:1.35;box-shadow:0 8px 20px rgba(0,0,0,.18);width:max-content;max-width:190px;pointer-events:none;animation:sbin .35s cubic-bezier(.3,1.6,.5,1)}
+.sb::after{content:"";position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);border:9px solid transparent;border-top-color:#fff;border-bottom:0}
+.sb.s{border:3px solid #f6b73c}.sb.z{border:3px solid #4fc7a0}.sb.h{border:3px solid #c8963e;background:#fffaf0}.sb.b{border:3px solid #6f9c3e}
+@keyframes sbin{from{transform:scale(.5) translateY(10px);opacity:0}}
+.tapc{cursor:pointer}.tapc:focus-visible{outline:3px solid var(--coral);outline-offset:4px;border-radius:20px}
+.ms.poke .squish{animation:squish .45s;transform-box:fill-box;transform-origin:50% 100%}@keyframes squish{30%{transform:scale(1.14,.84)}60%{transform:scale(.93,1.1)}}
+.hero .hi{position:absolute;top:12px;right:14px;background:rgba(255,255,255,.85);color:#2e2a24;border-radius:16px 16px 4px 16px;padding:6px 12px;font-weight:800;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,.12);animation:hi 3s ease-in-out infinite}
+@keyframes hi{50%{transform:translateY(-3px)}}
+.bub{animation:rise 4s ease-in infinite;transform-box:fill-box;transform-origin:center}.bub:nth-of-type(2){animation-delay:-1.3s}.bub:nth-of-type(3){animation-delay:-2.6s}
+@keyframes rise{0%{transform:translateY(10px) scale(.6);opacity:0}20%{opacity:1}100%{transform:translateY(-80px) scale(1.25);opacity:0}}
+.ms .bob{animation:bob 2.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-4px)}}
+.ms .eyes{animation:blink 4.2s infinite;transform-box:fill-box;transform-origin:center}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.ms[data-mood=wave] .arm.r,.ms[data-mood=excited] .arm.r{animation:wave .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 90%}@keyframes wave{from{transform:rotate(-10deg)}to{transform:rotate(-38deg)}}
+.ms .fb{display:none}.ms .leaf{animation:leaf 3s ease-in-out infinite;transform-box:fill-box;transform-origin:0% 100%}@keyframes leaf{50%{transform:rotate(-8deg)}}
+.race{padding:14px 16px;margin-bottom:22px;position:relative}
+.race h3{font-size:22px;text-align:center}.race .row{display:flex;justify-content:space-around;align-items:flex-end;margin-top:6px}.race .who{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:800;color:var(--soft)}.race .who b{font:400 18px/1 Lalezar,sans-serif;color:var(--ink,#2e2a24)}.race .who.lead b{color:#ff7a6b}.race .who.lead .face{transform:scale(1.15)}.race .face{transition:transform .4s}.race .tug{margin-top:10px}
+.race .face{width:48px;height:54px}.race .face .ms{width:100%;height:100%;overflow:visible}
+.race .tug{position:relative;height:26px;border-radius:99px;overflow:hidden;display:flex;box-shadow:inset 0 2px 5px rgba(0,0,0,.12)}
+.race .tug i{display:block;height:100%;transition:width .8s cubic-bezier(.3,1.3,.5,1)}.race .tug .ps{background:linear-gradient(90deg,#ffd06b,#f6b73c)}.race .tug .pz{background:linear-gradient(90deg,#4fc7a0,#7fe0bf)}.race .tug .ph{background:linear-gradient(90deg,#c8963e,#e9c77a)}.race .tug .pb{background:linear-gradient(90deg,#5f8a33,#9cc95e)}
+.race .tug b{position:absolute;top:50%;transform:translateY(-50%);font:400 15px/1 Lalezar,sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}.race .tug .ns{right:10px}.race .tug .nz{left:10px}
+.race .lab{display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:var(--soft);margin-top:4px;padding:0 62px}
+.race p{margin:8px 0 0;text-align:center;font-weight:800;font-size:14px;color:light-dark(#b0542f,#ffb39f)}
+.me{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;align-items:center;margin-bottom:24px;padding:18px}
+.rank{grid-row:1/3;width:70px;height:70px;filter:drop-shadow(0 6px 8px rgba(246,183,60,.45))}
+.me h2{font-size:28px;color:var(--ink)}.me p{margin:0;font-size:14px;color:var(--soft);font-weight:700}
+.me .bar{grid-column:1/-1;height:16px;border-radius:99px;background:light-dark(#fbe9d2,#233034);overflow:hidden;margin-top:14px;box-shadow:inset 0 2px 4px rgba(0,0,0,.08)}
+.me .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mint),var(--honey),var(--coral));border-radius:99px;transition:width .8s cubic-bezier(.3,1.3,.5,1);box-shadow:inset 0 2px 0 rgba(255,255,255,.45)}
+.me .next{grid-column:1/-1;font-size:14px;font-weight:800;margin:6px 0 0;color:light-dark(#b0542f,#ffb39f)}
+.stats{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.stats div{border-radius:20px;padding:10px 6px;text-align:center;color:#2e2a24;box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+.stats div:nth-child(1){background:linear-gradient(160deg,#d6f5e9,#a9e8d1)}.stats div:nth-child(2){background:linear-gradient(160deg,#fff1cc,#ffd98a)}.stats div:nth-child(3){background:linear-gradient(160deg,#ffe1e9,#ffbfd0)}
+.stats b{display:block;font:400 28px/1.1 Lalezar,sans-serif}.stats span{font-size:12px;font-weight:800;opacity:.75}
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:0 4px 12px}.sec h2{font-size:28px}.sec span{font-size:13px;color:var(--soft);font-weight:700}
+#games{position:relative}
+.game{display:grid;grid-template-columns:124px minmax(0,1fr);gap:4px 14px;align-items:center;margin-bottom:16px;padding:14px;border-radius:30px;position:relative;overflow:hidden;color:#2e2a24;box-shadow:0 14px 30px var(--sh),inset 0 0 0 2px rgba(255,255,255,.7)}
+.game::after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;left:-60px;bottom:-90px;background:rgba(255,255,255,.35)}
+.game.s{--sh:rgba(246,183,60,.35);background:linear-gradient(135deg,#fff8e6,#ffe3a6 60%,#ffcf8a)}
+.game.z{--sh:rgba(79,199,160,.35);background:linear-gradient(135deg,#f0fbea,#c9efd8 60%,#a5e0c0)}
+.game.r{--sh:rgba(200,110,220,.3);background:linear-gradient(135deg,#fdf1ff,#f4d3f2 60%,#e7b6ea)}
+.game.r .art .duo2{display:flex;align-items:flex-end;justify-content:center}.game.r .art .duo2 .ms{width:60px;height:66px}.game.r .art .d2h .ms{width:58px;height:70px;margin-right:-6px}
+.game.h{--sh:rgba(200,120,62,.35);background:linear-gradient(135deg,#fff6ea,#ffdcc0 60%,#f7bf95)}
+.game .art{grid-row:1/5;width:124px;height:124px;border-radius:24px;display:grid;place-items:center;position:relative;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 2px rgba(255,255,255,.8)}
+.game .art .ms{width:96px;height:104px;overflow:visible;filter:drop-shadow(0 6px 6px rgba(0,0,0,.15))}
+.game h3{font-size:28px}.game p{margin:0;font-size:14px;font-weight:700;opacity:.75}
+.game .pg{display:flex;gap:6px;flex-wrap:wrap;font-size:12px;font-weight:800;position:relative;z-index:1}.game .pg span{background:rgba(255,255,255,.7);border-radius:99px;padding:3px 9px}
+.game button{justify-self:start;font-size:17px;padding:0 28px;position:relative;z-index:1;border-radius:18px}
+</style>
+<section class="tab on" id="t-home">
+  <div class="hero" id="hero"></div>
+  <div class="glass race" id="race"></div>
+  <div class="glass me">
+    <svg class="rank" id="rankIc" viewBox="0 0 64 64" aria-hidden="true"></svg>
+    <h2 id="rankName">متدرّب</h2><p id="rankSub">أول يوم بالمصبنة</p>
+    <div class="bar"><i id="nextBar"></i></div><p class="next" id="nextTxt"></p>
+    <div class="stats"><div><b id="stMin">0</b><span>دقيقة لعب</span></div><div><b id="stStars">0</b><span>نجمة من ١٢٦</span></div><div><b id="stAch">0</b><span>إنجاز من ٢٠</span></div></div>
+  </div>
+  <div class="sec"><h2>الألعاب</h2><span>كل دقيقة لعب بتنحسب</span></div>
+  <div id="games"></div>
+</section>
+
+<style>
+.achs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.ach{border-radius:24px;padding:14px 8px 12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;color:#2e2a24;box-shadow:0 10px 22px var(--sh,rgba(0,0,0,.08)),inset 0 0 0 2px rgba(255,255,255,.75)}
+.ach.t-time{--sh:rgba(155,134,240,.25);background:linear-gradient(160deg,#f3efff,#ddd3ff)}.ach.t-win{--sh:rgba(246,183,60,.3);background:linear-gradient(160deg,#fff6df,#ffe0a3)}
+.ach.t-star{--sh:rgba(255,143,171,.3);background:linear-gradient(160deg,#fff0f4,#ffd0dd)}.ach.t-big{--sh:rgba(79,199,160,.3);background:linear-gradient(160deg,#eefbf5,#c3efdc)}
+.ach svg{width:66px;height:66px;filter:drop-shadow(0 4px 5px rgba(0,0,0,.15))}.ach h3{font-size:18px}.ach p{margin:0;font-size:12px;line-height:1.35;font-weight:700;opacity:.7}
+.ach.off{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--edge)}.ach.off svg{filter:grayscale(1);opacity:.35}.ach.off h3{opacity:.6}
+.ach .pr{width:100%;height:7px;border-radius:9px;background:light-dark(#f1e6d6,#253034);overflow:hidden;margin-top:6px}.ach .pr i{display:block;height:100%;background:linear-gradient(90deg,var(--mint),var(--honey))}
+@media(max-width:380px){.achs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="tab" id="t-ach">
+  <div class="sec"><h2>الإنجازات</h2><span id="achCount"></span></div>
+  <div class="achs" id="achs"></div>
+</section>
+
+<style>
+.cp{position:relative;display:grid;grid-template-columns:104px minmax(0,1fr);border-radius:24px;margin-bottom:16px;overflow:hidden;background:var(--card);box-shadow:0 12px 26px var(--sh,rgba(0,0,0,.1)),inset 0 0 0 1.5px var(--edge)}
+.cp .pct{display:grid;place-items:center;align-content:center;color:#fff;font:400 40px/1 Lalezar,sans-serif;position:relative;padding:12px 0;text-shadow:0 2px 0 rgba(0,0,0,.12)}
+.cp .pct::after{content:"";position:absolute;top:0;bottom:0;inset-inline-end:-9px;width:18px;background:radial-gradient(circle,var(--bg) 0 5px,transparent 6px) 0 0/18px 18px repeat-y}
+.cp .pct small{display:block;font:800 13px Tajawal,sans-serif;text-align:center;opacity:.9}
+.cp.c5{--sh:rgba(79,199,160,.3)}.cp.c5 .pct{background:linear-gradient(160deg,#6fdcb8,#2fae86)}
+.cp.c10{--sh:rgba(246,183,60,.35)}.cp.c10 .pct{background:linear-gradient(160deg,#ffd06b,#f0a020)}
+.cp.c15{--sh:rgba(255,122,107,.35)}.cp.c15 .pct{background:linear-gradient(160deg,#ff9f8f,#f05a48)}
+.cp.c25{--sh:rgba(255,143,171,.4)}.cp.c25 .pct{background:linear-gradient(160deg,#ffb3c7,#ff7a6b 55%,#f6b73c);background-size:200% 200%;animation:shine 4s ease-in-out infinite}
+@keyframes shine{50%{background-position:100% 100%}}
+.cp .body{padding:14px 16px}.cp h3{font-size:21px}.cp p{margin:2px 0 0;font-size:13px;color:var(--soft);font-weight:700}
+.cp .code{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}.cp code{font:800 18px/1 ui-monospace,Menlo,monospace;letter-spacing:2px;background:light-dark(#fff8ea,#1b2527);border:2px dashed var(--honey);border-radius:12px;padding:9px 12px;direction:ltr}
+.cp .code button{min-height:40px;font-size:14px;padding:0 16px}
+.cp.off .pct{filter:grayscale(.85) brightness(1.05);opacity:.7}
+.cp .req{height:9px;border-radius:9px;background:light-dark(#f1e6d6,#253034);overflow:hidden;margin-top:10px}.cp .req i{display:block;height:100%;background:linear-gradient(90deg,var(--mint),var(--honey),var(--coral))}
+.note{font-size:12px;color:var(--soft);font-weight:700;margin:4px 6px 0;line-height:1.6}
+</style>
+<section class="tab" id="t-cp">
+  <div class="sec"><h2>الخصومات</h2><span>من شركة الصابون</span></div>
+  <div id="cps"></div>
+  <p class="note">الأكواد هون تجريبية للعرض، وبتنبدل بأكواد الشركة الحقيقية قبل الإطلاق. الكوبونات اللي بتفتحوها بتضل محفوظة على هالجهاز.</p>
+</section>
+<style>
+.prof-hd{display:grid;grid-template-columns:120px minmax(0,1fr);gap:4px 12px;align-items:center;padding:14px 16px;margin:6px 0 14px;border-radius:30px;background:linear-gradient(135deg,#fff0f5,#f9d4e3 55%,#f3b9cf);color:#2e2a24;box-shadow:0 14px 30px rgba(194,80,122,.28),inset 0 0 0 2px rgba(255,255,255,.7);position:relative}
+.prof-hd .av{grid-row:1/4;width:120px;height:140px;cursor:pointer}.prof-hd .av .ms{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 6px 6px rgba(0,0,0,.15))}
+.prof-hd h2{font-size:34px;line-height:1}.prof-hd h2 small{display:block;font:800 14px/1.4 Tajawal,sans-serif;color:#9a3a5e;margin-top:2px}
+.prof-hd p{margin:0;font-size:14px;font-weight:700;opacity:.8;line-height:1.5}
+.chat{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:28px;min-height:240px}
+.msg{display:flex;gap:8px;align-items:flex-end;max-width:100%}
+.msg .bb{padding:10px 14px;border-radius:20px;font-size:15px;font-weight:600;line-height:1.7;white-space:pre-wrap;word-break:break-word;max-width:85%;box-shadow:0 4px 12px rgba(0,0,0,.06)}
+.msg.m .bb{background:#fff;color:#2e2a24;border:2px solid #f3b9cf;border-end-start-radius:6px}
+.msg.u{flex-direction:row-reverse}.msg.u .bb{background:linear-gradient(135deg,#c2507a,#e0789c);color:#fff;border-end-end-radius:6px}
+.msg .mini{width:38px;height:44px;flex:none}.msg .mini .ms{width:100%;height:100%;overflow:visible}
+.msg .bb.typing::after{content:"";display:inline-block;width:6px;height:15px;margin-inline-start:3px;background:#c2507a;vertical-align:-2px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;background:#fff;color:#9a3a5e;border:2px solid #f3b9cf;border-radius:99px;padding:8px 14px;font:800 13.5px Tajawal,sans-serif;min-height:40px;box-shadow:0 3px 8px rgba(194,80,122,.12)}
+.ask{display:flex;gap:8px;align-items:center;position:sticky;bottom:96px;padding:8px;border-radius:24px;margin-top:10px}
+.ask input{flex:1;min-width:0;border:0;background:transparent;font:700 15px Tajawal,sans-serif;color:var(--ink,#2e2a24);padding:10px 8px;outline:none}
+.ask button{min-height:46px;min-width:46px;border-radius:18px;font-size:20px;padding:0 14px}
+.ask button:disabled{opacity:.5}#askBtn{transform:scaleX(-1)}
+.prof-note{font-size:12px;font-weight:700;color:var(--soft);text-align:center;margin:8px 4px 0}
+</style>
+<section class="tab" id="t-prof">
+  <div class="prof-hd"><div class="av" id="profAv" role="button" tabindex="0" aria-label="ميار"></div><h2 dir="ltr" style="text-align:right">Soap Prof<small>ميار، دليلك للصابون النابلسي</small></h2><p>اسألي ميار أي إشي عن الصابون النابلسي: تاريخه، طبخه، التنّور، الختم، والمصابن.</p></div>
+  <div class="chips" id="chips"></div>
+  <div class="glass chat" id="chat" aria-live="polite"></div>
+  <div class="glass ask"><input id="askIn" type="text" placeholder="اسألي ميار عن الصابون النابلسي…" aria-label="سؤالك" maxlength="400"><button class="grad" id="askBtn" aria-label="إرسال">➤</button></div>
+  <p class="prof-note" id="profNote">ميار بتجاوب عن الصابون النابلسي بس، وإذا مش متأكدة من معلومة بتحكيلك.</p>
+</section>
+
+
+<style>
+.nav{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(calc(100% - 24px),500px);display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--card);border-radius:28px;box-shadow:0 14px 36px light-dark(rgba(160,100,50,.25),rgba(0,0,0,.5)),inset 0 0 0 1.5px var(--edge);backdrop-filter:blur(18px);padding:7px;z-index:5}
+.nav button{background:none;color:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;min-height:58px;position:relative;border-radius:22px;transition:.25s}
+.nav button svg{width:25px;height:25px}.nav button{white-space:nowrap;font-size:12.5px}
+.nav button.on{color:#fff;background:linear-gradient(135deg,var(--coral),var(--honey));box-shadow:0 6px 14px rgba(255,122,107,.35)}
+.nav .dot{position:absolute;top:7px;inset-inline-end:calc(50% - 24px);width:12px;height:12px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 3px var(--card)}
+.nav .dot[hidden]{display:none}
+</style>
+</div>
+<nav class="nav" aria-label="أقسام التطبيق">
+  <button class="on" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 21V10l5 3V10l5 3V6h4l1 15Z"/><path d="M3 21h18"/></svg>المصنع</button>
+  <button data-tab="ach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg>الإنجازات<span class="dot" id="dotA" hidden></span></button>
+  <button data-tab="cp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4Z"/><path d="M14 7v12" stroke-dasharray="2 2"/></svg>الخصومات<span class="dot" id="dotC" hidden></span></button>
+  <button data-tab="prof"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5Z"/><path d="M6 11v5q6 4 12 0v-5"/><path d="M22 9v6"/></svg>سوب بروف</button>
+</nav>
+
+<style>
+#play{position:fixed;inset:0;z-index:10;background:var(--bg);display:flex;flex-direction:column}
+#play[hidden]{display:none}
+.pbar{display:flex;align-items:center;gap:10px;padding:max(8px,env(safe-area-inset-top)) 12px 8px;background:linear-gradient(90deg,var(--coral),var(--honey));color:#fff;box-shadow:0 4px 14px rgba(255,122,107,.35)}
+.pbar button{background:rgba(255,255,255,.25);color:#fff;min-height:40px;font-size:15px;padding:0 14px;border-radius:14px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5)}
+.pbar h2{font-size:24px;text-shadow:0 2px 0 rgba(0,0,0,.12)}
+.pbar .clk{margin-inline-start:auto;font:400 21px/1 Lalezar,sans-serif;display:flex;gap:6px;align-items:center;white-space:nowrap;background:rgba(255,255,255,.25);border-radius:99px;padding:6px 12px}.pbar .clk.idle{opacity:.55}
+#frame{flex:1;width:100%;border:0;background:#3b4a24}
+.toasts{position:fixed;top:max(66px,calc(env(safe-area-inset-top) + 58px));left:50%;transform:translateX(-50%);width:min(92%,420px);z-index:20;display:grid;gap:8px;pointer-events:none}
+.toast{display:flex;align-items:center;gap:12px;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(135deg,var(--coral),var(--honey),var(--mint)) border-box;border:3px solid transparent;color:var(--ink);border-radius:22px;padding:10px 14px;box-shadow:0 14px 34px rgba(0,0,0,.3);backdrop-filter:blur(14px);animation:tin .5s cubic-bezier(.3,1.5,.5,1),tout .4s 4.2s forwards}
+.toast svg{width:50px;height:50px;flex:none}.toast b{display:block;font:400 19px/1.1 Lalezar,sans-serif;color:var(--coral)}.toast span{font-size:14px;font-weight:800}
+@keyframes tin{from{transform:translateY(-30px) scale(.8);opacity:0}}@keyframes tout{to{transform:translateY(-20px);opacity:0}}
+</style>
+<div id="play" hidden>
+  <div class="pbar"><button id="back">→ المصنع</button><h2 id="ptitle"></h2><div class="clk" id="clk"><svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="13" r="8" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M12 9v4l3 2" stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg><span id="sess">0:00</span></div></div>
+  <iframe id="frame" title="اللعبة" allow="autoplay"></iframe>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+/* Put the company's real discount codes here before launch. Empty means a demo code is shown. */
+const CODES={c5:'',c10:'',c15:'',c25:''};
+const GAMES={s:{name:'Soap Crush',file:'games/saboona.html',desc:'لعبة تطابق: جمّعوا روائح الصابون النابلسي من الدست للتنّور.',n:20},z:{name:'حمّام زيتونة',file:'games/zaytouna.html',desc:'لعبة حفر: وصّلوا المي لزيتونة لتتغسّل قبل المعصرة.',n:20},h:{name:'تنّور الصابون',file:'games/tannour.html',desc:'لعبة رصّ: صفّوا ٢١ قطعة صابون تنّور كامل مع الحج أبو صابر بدون ما يوقع.',n:1},r:{name:'Soap Rush',file:'games/rush.html',desc:'لعبة سكيت: حسام بيتزلّج على لوح صابون بأزقة البلدة القديمة، والحج لاحقه بالعصاية.',n:1}};
+const NM={s:'صابونة',z:'زيتونة',h:'الحج أبو صابر',b:'حسام'};
+function MS_H(){return`<svg class="ms" viewBox="0 0 160 184" aria-hidden="true">
+
+<ellipse cx="80" cy="177" rx="46" ry="6" fill="#000" opacity=".25"/>
+<g class="bob"><g class="squish">
+<g fill="#4a2a12"><ellipse cx="64" cy="170" rx="13" ry="5"/><ellipse cx="96" cy="170" rx="13" ry="5"/></g>
+<path d="M66 112h28l4 56H62Z" fill="#ece9e1"/><path d="M80 112v56" stroke="#c9c5bb" stroke-width="1.5"/>
+<path d="M44 112Q36 140 32 168Q48 172 64 168L66 112Z" fill="url(#hAb)"/><path d="M116 112Q124 140 128 168Q112 172 96 168L94 112Z" fill="url(#hAb)"/>
+<path d="M66 112L64 168M94 112L96 168" stroke="#d6a94a" stroke-width="2.5"/>
+<g class="arm l"><path d="M46 116Q30 132 34 150" stroke="#2c1e13" stroke-width="15" fill="none" stroke-linecap="round"/><circle cx="35" cy="152" r="7" fill="url(#hSk)"/><path d="M26 92L44 178" stroke="url(#hPd)" stroke-width="5" stroke-linecap="round"/><ellipse cx="45" cy="178" rx="7" ry="3.5" fill="#7a4f25"/></g>
+<g class="arm r"><path d="M114 116Q132 126 132 144" stroke="#2c1e13" stroke-width="15" fill="none" stroke-linecap="round"/><circle cx="132" cy="146" r="7" fill="url(#hSk)"/></g>
+<path d="M50 52Q46 92 54 112L64 116Q58 92 60 60Z" fill="url(#kf)" stroke="#1d1d1d" stroke-width="1"/><path d="M110 52Q114 92 106 112L96 116Q102 92 100 60Z" fill="url(#kf)" stroke="#1d1d1d" stroke-width="1"/>
+<ellipse cx="80" cy="74" rx="28" ry="31" fill="url(#hSk)"/>
+<path d="M53 74Q50 104 66 116Q80 128 94 116Q110 104 107 74Q100 92 80 92Q60 92 53 74Z" fill="url(#hBd)" stroke="#a8a396" stroke-width="1"/>
+<g stroke="#b8b3a9" stroke-width="1" fill="none" opacity=".8"><path d="M66 98q2 8 4 14M74 98q0 9 1 16M86 98q0 9-1 16M94 98q-2 8-4 14"/></g>
+<path d="M50 62Q48 34 80 30Q112 34 110 62Q104 46 80 46Q56 46 50 62Z" fill="url(#kf)" stroke="#1d1d1d" stroke-width="1.2"/>
+<g fill="none" stroke="#141414" stroke-width="4.5"><path d="M52 46Q80 36 108 46"/><path d="M53 51Q80 41 107 51"/></g>
+<ellipse cx="58" cy="82" rx="7" ry="4" fill="#e88f7a" opacity=".55"/><ellipse cx="102" cy="82" rx="7" ry="4" fill="#e88f7a" opacity=".55"/>
+<path d="M78 70Q82 80 85 82Q80 86 75 82Q77 76 78 70Z" fill="#c07a52"/>
+<g data-on="happy worried wow sad"><g class="eyes"><ellipse cx="69" cy="68" rx="4.2" ry="3.4" fill="#fbf6ea"/><ellipse cx="91" cy="68" rx="4.2" ry="3.4" fill="#fbf6ea"/><circle cx="69" cy="68.5" r="2.3" fill="#2a170b"/><circle cx="91" cy="68.5" r="2.3" fill="#2a170b"/></g></g>
+<g data-on="excited wave laugh" fill="none" stroke="#2a170b" stroke-width="2.8" stroke-linecap="round"><path d="M64 70Q69 64 74 70M86 70Q91 64 96 70"/></g>
+<g data-on="smug cool"><path d="M64 68H74M86 68H96" stroke="#2a170b" stroke-width="2.8" stroke-linecap="round"/><circle cx="70" cy="70" r="2" fill="#2a170b"/><circle cx="92" cy="70" r="2" fill="#2a170b"/></g>
+<g data-on="happy excited wave laugh wow" fill="none" stroke="#e2ded6" stroke-width="4" stroke-linecap="round"><path d="M62 60Q69 56 76 60M84 60Q91 56 98 60"/></g>
+<g data-on="worried sad" fill="none" stroke="#e2ded6" stroke-width="4" stroke-linecap="round"><path d="M62 62Q69 56 75 58M85 58Q91 56 98 62"/></g>
+<g data-on="smug cool" fill="none" stroke="#e2ded6" stroke-width="4" stroke-linecap="round"><path d="M62 61Q69 59 76 61M84 58Q91 52 98 56"/></g>
+<path d="M80 86Q70 84 64 92Q72 88 80 90Q88 88 96 92Q90 84 80 86Z" fill="#f6f4ef" stroke="#bdb8ae" stroke-width=".8"/>
+<g class="mouth">
+<path data-on="happy smug cool" d="M73 95Q80 100 87 95" fill="none" stroke="#5a2a1a" stroke-width="2.5" stroke-linecap="round"/>
+<g data-on="excited wave laugh"><path d="M72 93H88Q87 103 80 103Q73 103 72 93Z" fill="#4a1c10"/><path d="M73 93H87V95H73Z" fill="#f3eee2"/></g>
+<ellipse data-on="wow" cx="80" cy="97" rx="3.5" ry="4.5" fill="#4a1c10"/>
+<path data-on="worried sad" d="M73 99Q80 94 87 99" fill="none" stroke="#5a2a1a" stroke-width="2.5" stroke-linecap="round"/>
+</g></g></g></svg>`}
+function MS_B(){return`<svg class="ms" viewBox="0 0 160 188" aria-hidden="true">
+<g stroke="#2b1a12" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="88" cy="182" rx="50" ry="5" fill="#000" opacity=".2" stroke="none"/>
+<g class="bob"><g class="squish">
+<g transform="rotate(7 126 128)"><rect x="113" y="70" width="27" height="108" rx="10" fill="url(#bSp)"/><path d="M115 82H138M115 166H138" stroke="#c8102e" stroke-width="2.6"/>
+<ellipse cx="126.5" cy="124" rx="7.5" ry="13" fill="none" stroke="#b8945a" stroke-width="1.6"/><ellipse cx="126.5" cy="124" rx="3.6" ry="7" fill="none" stroke="#b8945a" stroke-width="1.2"/>
+<circle cx="143" cy="88" r="5.5" fill="#f1e3bf"/><circle cx="143" cy="160" r="5.5" fill="#f1e3bf"/><path d="M141 88V160" stroke="#5a5a62" stroke-width="2.4"/></g>
+<path d="M72 118L68 168" stroke-width="20"/><path d="M72 118L68 168" stroke="#7b4038" stroke-width="16.5"/>
+<path d="M90 118Q99 140 92 168" fill="none" stroke-width="20"/><path d="M90 118Q99 140 92 168" fill="none" stroke="#6a3530" stroke-width="16.5"/>
+<ellipse cx="69" cy="143" rx="9.5" ry="10.5" fill="#e2702e"/><path d="M63 138Q67 135 73 137" fill="none" stroke="#f6a060" stroke-width="2.4"/>
+<ellipse cx="96" cy="142" rx="9.5" ry="10.5" fill="#c45a22"/>
+<path d="M52 176Q51 166 62 165H74Q79 169 78 176Z" fill="#4a9aa8"/><path d="M50 176H80" stroke-width="4"/><path d="M50 176H80" stroke="#fff" stroke-width="2.2"/><path d="M60 169L71 168" stroke="#ff8a2a" stroke-width="2"/>
+<path d="M84 176Q83 166 94 165H104Q110 169 109 176Z" fill="#3e8592"/><path d="M82 176H111" stroke-width="4"/><path d="M82 176H111" stroke="#fff" stroke-width="2.2"/><path d="M91 169L102 168" stroke="#ff8a2a" stroke-width="2"/>
+<path d="M54 78Q46 66 56 60H104Q114 66 106 78V104H54Z" fill="#4a4f45"/>
+<g class="arm l"><path d="M100 80Q112 90 114 96Q118 86 120 74" fill="none" stroke-width="15"/><path d="M100 80Q112 90 114 96Q118 86 120 74" fill="none" stroke="#e8973a" stroke-width="11.5"/><circle cx="113" cy="93" r="6.5" fill="#5a3a2a"/><rect x="115" y="72" width="9" height="6" rx="2" fill="#2f7a86" transform="rotate(-70 119 75)"/><ellipse cx="121" cy="68" rx="7" ry="6" fill="#f0bf94"/></g>
+<path d="M58 78Q60 70 70 68H90Q100 70 102 78L100 120Q80 126 60 120Z" fill="#f2a540"/>
+<path d="M90 69Q100 71 102 79L100 120Q94 122 88 123Q95 100 90 69Z" fill="#cf7b2a" stroke="none"/>
+<path d="M60 120Q80 126 100 120L100 126Q80 132 60 126Z" fill="#cf7b2a"/>
+<path d="M66 72L67 118M94 72L93 118" stroke="#3a3f36" stroke-width="5"/><path d="M66 72L67 118M94 72L93 118" stroke="#5a6050" stroke-width="2.4"/>
+<rect x="70" y="90" width="20" height="10" rx="2" fill="#fff3d6"/><path d="M72 95l3-3 3 3-3 3ZM79 95l3-3 3 3-3 3ZM86 95l2-2.5 2 2.5-2 2.5Z" fill="#c8102e" stroke="none"/>
+<g class="arm r"><path d="M60 80Q46 74 42 60Q40 50 42 42" fill="none" stroke-width="15"/><path d="M60 80Q46 74 42 60Q40 50 42 42" fill="none" stroke="#f2a540" stroke-width="11.5"/><circle cx="44" cy="64" r="6.5" fill="#5a3a2a"/><rect x="37" y="40" width="10" height="6" rx="2" fill="#2f7a86"/>
+<path d="M35 38Q34 30 37 24L39 32L40 22Q42 20 43 22L43 31L45 21Q47 19 48 22L47 32L50 25Q52 24 52 27L49 37Q46 42 40 41Q36 41 35 38Z" fill="#f0bf94"/></g>
+<rect x="74" y="58" width="12" height="11" rx="4" fill="#d49a70"/>
+<path d="M65 64Q80 72 95 64L82 84Q80 86 78 84Z" fill="url(#kf)"/><path d="M93 65Q104 67 110 62Q108 72 98 74Z" fill="url(#kf)"/><path d="M65 64Q80 72 95 64" fill="none" stroke-width="2.6"/>
+<ellipse cx="80" cy="42" rx="18" ry="20" fill="#f0bf94"/>
+<path d="M90 28Q99 38 96 54Q92 60 86 61Q95 48 90 28Z" fill="#d49a70" stroke="none"/>
+<ellipse cx="62" cy="44" rx="3.6" ry="5" fill="#e2a678"/><ellipse cx="98" cy="44" rx="3.6" ry="5" fill="#d49a70"/>
+<path d="M64 32Q66 38 70 36Q72 40 76 37Q80 40 84 36Q88 40 92 35Q95 38 96 32" fill="#5a3420" stroke-width="1.4"/>
+<path d="M60 34Q58 12 80 10Q102 12 100 34Q90 30 80 30Q70 30 60 34Z" fill="#3fa9b5"/>
+<path d="M84 11Q100 14 100 34Q95 32 90 31Q92 18 84 11Z" fill="#2c8792" stroke="none"/>
+<path d="M76 10.5Q75 20 76 30H84Q85 20 84 10.5Z" fill="#ff8a2a"/>
+<path d="M66 18l4-2M64 24l4-1M94 18l-4-2M96 24l-4-1" stroke-width="2.2"/>
+<path d="M59 34Q80 28 101 34" fill="none" stroke-width="3.5"/><path d="M59 34Q80 28 101 34" fill="none" stroke="#2c8792" stroke-width="1.6"/>
+<path d="M62 38Q64 52 72 58M98 38Q96 52 88 58" fill="none" stroke="#2b1a12" stroke-width="1.6"/>
+<ellipse cx="69" cy="50" rx="4.5" ry="2.6" fill="#ee8f86" opacity=".5" stroke="none"/><ellipse cx="91" cy="50" rx="4.5" ry="2.6" fill="#ee8f86" opacity=".5" stroke="none"/>
+<g stroke="none">
+<g data-on="happy worried wow sad smug cool"><g class="eyes"><ellipse cx="73" cy="43" rx="3.4" ry="4.2" fill="#2b1a12"/><ellipse cx="87" cy="43" rx="3.4" ry="4.2" fill="#2b1a12"/><circle cx="74.3" cy="41.3" r="1.4" fill="#fff"/><circle cx="88.3" cy="41.3" r="1.4" fill="#fff"/></g></g>
+<g data-on="excited wave laugh cool smug" fill="none" stroke="#2b1a12" stroke-width="2.4" stroke-linecap="round"><path d="M69 44Q73 39 77 44M83 44Q87 39 91 44"/></g>
+<g data-on="wink"><ellipse cx="73" cy="43" rx="3.4" ry="4.2" fill="#2b1a12"/><circle cx="74.3" cy="41.3" r="1.4" fill="#fff"/><path d="M83 44Q87 40 91 44" fill="none" stroke="#2b1a12" stroke-width="2.4" stroke-linecap="round"/></g>
+</g>
+<g fill="none" stroke="#2b1a12" stroke-width="2.4"><path data-on="happy excited wave laugh wow wink cool smug" d="M68 36Q73 34 77 36M83 36Q87 34 92 36"/><path data-on="worried sad" d="M68 37Q73 36 76 33M84 33Q87 36 92 37"/></g>
+<path d="M79 46Q80 50 83 49" fill="none" stroke="#a8684a" stroke-width="1.5"/>
+<g class="mouth" stroke-width="2.2">
+<path data-on="happy wink cool smug" d="M73 53Q80 59 87 53" fill="none" stroke="#5a2a1a"/>
+<g data-on="excited wave laugh"><path d="M72 52H88Q87 61 80 61Q73 61 72 52Z" fill="#5a1c10" stroke="#5a1c10"/><path d="M73 52.5H87V54.5H73Z" fill="#fff" stroke="none"/></g>
+<ellipse data-on="wow" cx="80" cy="55" rx="2.8" ry="3.6" fill="#5a1c10" stroke="none"/>
+<path data-on="worried sad" d="M75 57Q80 53 85 57" fill="none" stroke="#5a2a1a"/>
+</g></g></g></g></svg>`}
+function MS_M(){return`<svg class="ms" viewBox="0 0 160 188" aria-hidden="true">
+<g stroke="#2b1a12" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="80" cy="182" rx="44" ry="5" fill="#000" opacity=".2" stroke="none"/>
+<g class="bob"><g class="squish">
+<path d="M66 172Q64 178 70 179H78V170ZM94 172Q96 178 90 179H82V170Z" fill="#8a2a3a"/>
+<path d="M56 86Q50 130 48 172H112Q110 130 104 86Q92 80 80 80Q68 80 56 86Z" fill="#fbfbf6"/>
+<path d="M92 82Q104 86 104 92Q108 130 112 172H96Q100 120 92 82Z" fill="#dedfd6" stroke="none"/>
+<path d="M70 84L80 120L90 84Q86 82 80 82Q74 82 70 84Z" fill="#5f8a33"/>
+<rect x="72" y="92" width="16" height="7" fill="#c8102e" stroke-width="1.2"/><g fill="#fff3d6" stroke="none"><path d="M74 95.5l2-2 2 2-2 2Z"/><path d="M79 95.5l2-2 2 2-2 2Z"/><path d="M84 95.5l2-2 2 2-2 2Z"/></g>
+<path d="M70 84L78 122M90 84L82 122" fill="none"/>
+<path d="M90 132H100V146H90Z" fill="#f1f1ea"/><path d="M93 132V126M97 132V124" stroke="#3fa9b5" stroke-width="2.4"/>
+<path d="M56 172H104" stroke="none"/>
+<g class="arm l"><path d="M102 90Q114 104 112 114Q108 120 100 120" fill="none" stroke-width="15"/><path d="M102 90Q114 104 112 114Q108 120 100 120" fill="none" stroke="#f3f3ec" stroke-width="11.5"/>
+<g transform="rotate(-8 96 120)"><rect x="84" y="110" width="22" height="16" rx="3" fill="#f6ead0"/><path d="M84 114H106" stroke="#e0cfa4" stroke-width="1.2"/><ellipse cx="95" cy="119" rx="5" ry="3.6" fill="none" stroke="#b8945a" stroke-width="1.2"/></g>
+<ellipse cx="102" cy="121" rx="6" ry="5.5" fill="#f0c4a0"/></g>
+<g class="arm r"><path d="M58 90Q42 98 40 86Q40 76 42 68" fill="none" stroke-width="15"/><path d="M58 90Q42 98 40 86Q40 76 42 68" fill="none" stroke="#fbfbf6" stroke-width="11.5"/>
+<path d="M36 68Q35 60 40 58L42 46Q44 43 46 46L46 58Q50 60 48 68Q44 72 40 72Q37 71 36 68Z" fill="#f0c4a0"/></g>
+<path d="M54 60Q52 30 80 26Q108 30 106 60Q108 78 104 90Q92 84 80 84Q68 84 56 90Q52 78 54 60Z" fill="#c2507a"/>
+<path d="M96 32Q108 40 106 60Q108 78 104 90Q100 88 96 87Q102 60 96 32Z" fill="#9a3a5e" stroke="none"/>
+<path d="M56 88Q68 82 80 82Q92 82 104 88" fill="none" stroke="#c8102e" stroke-width="3.5"/><path d="M56 88Q68 82 80 82Q92 82 104 88" fill="none" stroke="#fff3d6" stroke-width="1.2" stroke-dasharray="2 3"/>
+<ellipse cx="80" cy="54" rx="17" ry="19.5" fill="#f0c4a0"/>
+<path d="M63 50Q62 32 80 30Q98 32 97 50Q92 40 80 39Q68 40 63 50Z" fill="#c2507a"/>
+<path d="M62 46Q66 36 80 35Q94 36 98 46" fill="none" stroke="#c8102e" stroke-width="2.4"/>
+<ellipse cx="70" cy="62" rx="4.5" ry="2.6" fill="#ee8f86" opacity=".5" stroke="none"/><ellipse cx="90" cy="62" rx="4.5" ry="2.6" fill="#ee8f86" opacity=".5" stroke="none"/>
+<g stroke="none">
+<g data-on="happy worried wow sad smug cool"><g class="eyes"><ellipse cx="73" cy="54" rx="3" ry="3.8" fill="#2b1a12"/><ellipse cx="87" cy="54" rx="3" ry="3.8" fill="#2b1a12"/><circle cx="74.1" cy="52.6" r="1.2" fill="#fff"/><circle cx="88.1" cy="52.6" r="1.2" fill="#fff"/></g></g>
+<g data-on="excited wave laugh" fill="none" stroke="#2b1a12" stroke-width="2.2" stroke-linecap="round"><path d="M70 55Q73 51 76 55M84 55Q87 51 90 55"/></g>
+<g data-on="wink"><ellipse cx="73" cy="54" rx="3" ry="3.8" fill="#2b1a12"/><circle cx="74.1" cy="52.6" r="1.2" fill="#fff"/><path d="M84 55Q87 51 90 55" fill="none" stroke="#2b1a12" stroke-width="2.2" stroke-linecap="round"/></g>
+<g data-on="happy wow wink smug cool worried sad excited wave laugh"><path d="M69 49Q73 47 76 48.5M84 48.5Q87 47 91 49" fill="none" stroke="#2b1a12" stroke-width="2"/></g>
+</g>
+<g fill="none" stroke="#3a2a4a" stroke-width="2"><circle cx="73" cy="54" r="6.5"/><circle cx="87" cy="54" r="6.5"/><path d="M79.5 54H80.5M66.5 53L63 51M93.5 53L97 51"/></g>
+<path d="M79 58Q80 61 82 60.5" fill="none" stroke="#b07a5a" stroke-width="1.4"/>
+<g class="mouth" stroke-width="2">
+<path data-on="happy wink smug cool" d="M74 65Q80 70 86 65" fill="none" stroke="#7a2a2a"/>
+<g data-on="excited wave laugh"><path d="M73 64H87Q86 72 80 72Q74 72 73 64Z" fill="#7a1c20" stroke="#7a1c20"/><path d="M74 64.5H86V66H74Z" fill="#fff" stroke="none"/></g>
+<ellipse data-on="wow" cx="80" cy="67" rx="2.6" ry="3.2" fill="#7a1c20" stroke="none"/>
+<path data-on="worried sad" d="M75 68Q80 64 85 68" fill="none" stroke="#7a2a2a"/>
+</g></g></g></g></svg>`}
+function MS_S(){const E=(x,s)=>`<g class="pup"><ellipse cx="${x}" cy="92" rx="11" ry="13.5" fill="#3a2414"/><ellipse cx="${x}" cy="95" rx="7" ry="8.5" fill="#7a4a24"/><circle cx="${x+4}" cy="86" r="4.6" fill="#fff"/><circle cx="${x-4}" cy="98" r="2.2" fill="#fff"/></g><path d="${s}" fill="none" stroke="#3a2414" stroke-width="2.6" stroke-linecap="round"/>`;
+return`<svg class="ms" viewBox="0 0 160 170" aria-hidden="true">
+<ellipse cx="80" cy="163" rx="46" ry="6" fill="#000" opacity=".22"/>
+<g fill="none" stroke="#fff" stroke-width="2"><circle class="fb" cx="16" cy="48" r="6"/><circle class="fb fb2" cx="148" cy="62" r="4.5"/><circle class="fb fb3" cx="140" cy="30" r="3"/></g>
+<g class="bob"><g class="squish">
+<ellipse cx="58" cy="153" rx="14" ry="8" fill="#a8954f"/><ellipse cx="102" cy="153" rx="14" ry="8" fill="#a8954f"/>
+<g class="arm l"><ellipse cx="22" cy="108" rx="11" ry="15" fill="#d9c98f"/></g><g class="arm r"><ellipse cx="138" cy="108" rx="11" ry="15" fill="#d9c98f"/></g>
+<rect x="24" y="42" width="112" height="112" rx="42" fill="#b3a05c"/>
+<rect x="24" y="30" width="112" height="116" rx="42" fill="#f0e7c6"/><rect x="24" y="30" width="112" height="116" rx="42" fill="url(#mGloss)"/>
+<rect x="31" y="36" width="98" height="104" rx="36" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>
+<ellipse cx="50" cy="42" rx="15" ry="5" fill="#fff" opacity=".7" transform="rotate(-12 50 42)"/>
+<g fill="#a3243b"><rect x="77" y="46" width="6" height="6"/><rect x="70" y="53" width="6" height="6"/><rect x="84" y="53" width="6" height="6"/><rect x="77" y="60" width="6" height="6"/><rect x="77" y="53" width="6" height="6" fill="#3b6b2a"/></g>
+<g transform="translate(40 36) rotate(-28)"><path d="M0 0Q8-14 2-30" stroke="#5c6b2a" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="-6" cy="-16" rx="9" ry="4" fill="#7d9a3a" transform="rotate(50 -6 -16)"/><ellipse cx="9" cy="-12" rx="9" ry="4" fill="#94b04a" transform="rotate(-30 9 -12)"/><ellipse cx="2" cy="-32" rx="5.5" ry="6.5" fill="#3b4a24"/><ellipse cx="-8" cy="-27" rx="4.5" ry="5.5" fill="#55682b"/><circle cx="0.5" cy="-34" r="1.8" fill="#fff" opacity=".7"/></g>
+<g data-on="happy worried wow sad"><g class="eyes">${E(58,'M46 84l-7-5M46 90l-8-1')}${E(102,'M114 84l7-5M114 90l8-1')}</g></g>
+<g data-on="excited wave" fill="none" stroke="#3a2414" stroke-width="5" stroke-linecap="round"><path d="M47 95Q58 80 69 95M91 95Q102 80 113 95"/></g>
+<g data-on="wink"><g class="eyes">${E(58,'M46 84l-7-5M46 90l-8-1')}</g><path d="M91 93Q102 100 113 93M114 90l7-3" fill="none" stroke="#3a2414" stroke-width="5" stroke-linecap="round"/></g>
+<g data-on="smug"><path d="M46 90H70M90 90H114" stroke="#3a2414" stroke-width="4" stroke-linecap="round"/><path d="M48 90A10 10 0 0 0 68 90Z" fill="#3a2414"/><path d="M92 90A10 10 0 0 0 112 90Z" fill="#3a2414"/><circle cx="63" cy="94" r="2.4" fill="#fff"/><circle cx="107" cy="94" r="2.4" fill="#fff"/><path d="M90 72Q102 64 114 71" fill="none" stroke="#3a2414" stroke-width="3.5" stroke-linecap="round"/></g>
+<g data-on="laugh" fill="none" stroke="#3a2414" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M48 85L62 92L48 99M112 85L98 92L112 99"/></g>
+<g data-on="worried sad" fill="none" stroke="#3a2414" stroke-width="3.5" stroke-linecap="round"><path d="M46 74L66 70M114 74L94 70"/></g>
+<g data-on="laugh sad" fill="#7cc4ef"><path d="M40 100q-4 7 0 10q4-3 0-10Z"/><path data-on="laugh" d="M120 100q-4 7 0 10q4-3 0-10Z"/></g>
+<ellipse cx="40" cy="113" rx="11" ry="6.5" fill="#f59aa9" opacity=".8"/><ellipse cx="120" cy="113" rx="11" ry="6.5" fill="#f59aa9" opacity=".8"/><circle cx="36" cy="111" r="1.8" fill="#fff" opacity=".8"/><circle cx="116" cy="111" r="1.8" fill="#fff" opacity=".8"/>
+<g class="mouth">
+<path data-on="happy" d="M70 112Q75 118 80 112Q85 118 90 112" fill="none" stroke="#3a2414" stroke-width="3.5" stroke-linecap="round"/>
+<path data-on="wink" d="M68 110Q80 122 92 110" fill="none" stroke="#3a2414" stroke-width="4" stroke-linecap="round"/>
+<g data-on="excited wave laugh"><path d="M66 108H94Q92 128 80 128Q68 128 66 108Z" fill="#7a2f2a"/><path d="M72 121Q80 115 88 121Q85 128 80 128Q75 128 72 121Z" fill="#f08a96"/><path d="M68 108H92V111H68Z" fill="#fff"/></g>
+<ellipse data-on="wow" cx="80" cy="117" rx="6.5" ry="8" fill="#7a2f2a"/>
+<path data-on="worried sad" d="M70 119Q75 113 80 118Q85 123 90 117" fill="none" stroke="#3a2414" stroke-width="3.5" stroke-linecap="round"/>
+<path data-on="smug" d="M70 116Q84 122 94 109" fill="none" stroke="#3a2414" stroke-width="4" stroke-linecap="round"/>
+</g></g></g></svg>`}
+function MS_Z(){const E=(x,s)=>`<ellipse cx="${x}" cy="94" rx="12.5" ry="14.5" fill="#fff"/><g class="pup"><ellipse cx="${x}" cy="96" rx="8.2" ry="10.2" fill="#24170c"/><ellipse cx="${x}" cy="98" rx="5.2" ry="6.2" fill="#6a4320"/><circle cx="${x+3.5}" cy="90" r="3.8" fill="#fff"/><circle cx="${x-3}" cy="101" r="1.8" fill="#fff"/></g><path d="${s}" fill="none" stroke="#24170c" stroke-width="2.8" stroke-linecap="round"/>`;
+const SH=(x,f)=>`<g transform="translate(${x} 0)${f?' scale(-1 1)':''}"><path d="M-17 172q0-15 15-15h9q10 0 10 9v6H-14q-3 0-3 0z" fill="#f6f3ec"/><path d="M-2 157h9q10 0 10 9v1H-2z" fill="#fff"/><path d="M-6 160l8 3M-8 164l9 3" stroke="#c9c3b5" stroke-width="1.6" stroke-linecap="round"/><path d="M4 162q6 1 9 7" stroke="#d23b2f" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="-18" y="170" width="37" height="5" rx="2.5" fill="#d23b2f"/></g>`;
+return`<svg class="ms" viewBox="0 0 160 184" aria-hidden="true">
+<ellipse cx="80" cy="178" rx="46" ry="6" fill="#000" opacity=".25"/>
+<g class="bob"><g class="squish">
+<rect x="58" y="146" width="9" height="16" rx="4" fill="#4b6419"/><rect x="93" y="146" width="9" height="16" rx="4" fill="#4b6419"/>
+${SH(60,1)}${SH(100,0)}
+<g class="arm l"><ellipse cx="26" cy="112" rx="9.5" ry="14.5" fill="#7b9a2c"/><ellipse cx="23" cy="106" rx="3.5" ry="5" fill="#d9e98f" opacity=".5"/></g><g class="arm r"><ellipse cx="134" cy="112" rx="9.5" ry="14.5" fill="#6f8c27"/></g>
+<g class="leaf"><path d="M80 40Q78 26 86 15" stroke="#5a3d22" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M86 18Q104 2 130 9Q111 29 86 18Z" fill="url(#lf)"/><path d="M88 18Q106 12 126 10" stroke="#eef6d6" stroke-width="1.6" fill="none" opacity=".85"/><path d="M84 22Q66 7 46 17Q66 35 84 22Z" fill="url(#lf)"/><path d="M82 22Q66 16 50 18" stroke="#eef6d6" stroke-width="1.6" fill="none" opacity=".85"/></g>
+<ellipse cx="82" cy="102" rx="56" ry="63" fill="#3b4f14"/>
+<ellipse cx="80" cy="98" rx="56" ry="62" fill="url(#zG)"/>
+<path d="M114 48Q140 78 134 122" stroke="#f0f9c6" stroke-width="4" fill="none" opacity=".45" stroke-linecap="round"/>
+<ellipse cx="54" cy="62" rx="18" ry="10" fill="#fff" opacity=".5" transform="rotate(-30 54 62)"/><circle cx="74" cy="50" r="4" fill="#fff" opacity=".7"/>
+<g fill="#eef6c8" opacity=".35"><circle cx="104" cy="66" r="1.4"/><circle cx="118" cy="96" r="1.2"/><circle cx="44" cy="96" r="1.3"/><circle cx="96" cy="124" r="1.2"/><circle cx="64" cy="128" r="1.4"/><circle cx="112" cy="118" r="1"/></g>
+<g data-on="happy excited wave wink smug laugh wow worried sad"><path d="M50 62Q80 52 110 62" stroke="#1a1a1a" stroke-width="3" fill="none"/><ellipse cx="64" cy="64" rx="13" ry="8.5" fill="#1a1a1a"/><ellipse cx="96" cy="64" rx="13" ry="8.5" fill="#1a1a1a"/><path d="M57 61l8-3M89 61l8-3" stroke="#8fd0ff" stroke-width="2.2" stroke-linecap="round" opacity=".8"/></g>
+<g data-on="happy worried wow sad"><g class="eyes">${E(62,'M50 84l-6-5M49 90l-7-1')}${E(98,'M110 84l6-5M111 90l7-1')}</g></g>
+<g data-on="excited wave" fill="none" stroke="#24170c" stroke-width="5" stroke-linecap="round"><path d="M51 98Q62 83 73 98M87 98Q98 83 109 98"/></g>
+<g data-on="wink"><g class="eyes">${E(62,'M50 84l-6-5M49 90l-7-1')}</g><path d="M87 96Q98 103 109 96M110 93l7-3" fill="none" stroke="#24170c" stroke-width="5" stroke-linecap="round"/></g>
+<g data-on="smug"><ellipse cx="62" cy="96" rx="12" ry="8" fill="#fff"/><ellipse cx="98" cy="96" rx="12" ry="8" fill="#fff"/><path d="M52 96A10 10 0 0 0 72 96Z" fill="#24170c"/><path d="M88 96A10 10 0 0 0 108 96Z" fill="#24170c"/><path d="M49 94H75M85 94H111" stroke="#24170c" stroke-width="4" stroke-linecap="round"/><circle cx="67" cy="99" r="2.2" fill="#fff"/><circle cx="103" cy="99" r="2.2" fill="#fff"/><path d="M86 78Q98 70 112 77" fill="none" stroke="#24170c" stroke-width="3.5" stroke-linecap="round"/></g>
+<g data-on="cool"><path d="M44 88Q80 80 116 88" stroke="#141414" stroke-width="4" fill="none"/><path d="M45 88Q46 108 62 108Q76 107 76 90Z" fill="url(#gl)"/><path d="M84 90Q84 107 98 108Q114 108 115 88Z" fill="url(#gl)"/><path d="M51 93l10-3M54 100l14-6M90 93l10-3M93 100l14-6" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".55"/><path d="M76 90Q80 87 84 90" stroke="#141414" stroke-width="3" fill="none"/></g>
+<g data-on="laugh" fill="none" stroke="#24170c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M52 89L66 96L52 103M108 89L94 96L108 103"/></g>
+<g data-on="worried sad" fill="none" stroke="#24170c" stroke-width="3.5" stroke-linecap="round"><path d="M48 78L68 74M112 78L92 74"/></g>
+<g data-on="laugh sad" fill="#7cc4ef"><path d="M44 104q-4 7 0 10q4-3 0-10Z"/><path data-on="laugh" d="M116 104q-4 7 0 10q4-3 0-10Z"/></g>
+<ellipse cx="44" cy="117" rx="11" ry="6.5" fill="#f28a9c" opacity=".7"/><ellipse cx="116" cy="117" rx="11" ry="6.5" fill="#f28a9c" opacity=".7"/>
+<g class="mouth">
+<path data-on="happy" d="M70 118Q75 124 80 118Q85 124 90 118" fill="none" stroke="#24170c" stroke-width="3.5" stroke-linecap="round"/>
+<path data-on="wink" d="M68 116Q80 128 92 116" fill="none" stroke="#24170c" stroke-width="4" stroke-linecap="round"/>
+<g data-on="excited wave laugh"><path d="M66 114H94Q92 134 80 134Q68 134 66 114Z" fill="#5e1b17"/><path d="M72 127Q80 121 88 127Q85 134 80 134Q75 134 72 127Z" fill="#f08a96"/><path d="M68 114H92V117H68Z" fill="#fff"/></g>
+<ellipse data-on="wow" cx="80" cy="123" rx="6.5" ry="8" fill="#5e1b17"/>
+<path data-on="worried sad" d="M70 125Q75 119 80 124Q85 129 90 123" fill="none" stroke="#24170c" stroke-width="3.5" stroke-linecap="round"/>
+<g data-on="smug cool"><path d="M68 121Q84 128 95 114" fill="none" stroke="#24170c" stroke-width="4" stroke-linecap="round"/><path d="M93 113l4 3" stroke="#24170c" stroke-width="3" stroke-linecap="round"/></g>
+</g>
+<path d="M28 132Q80 152 132 132L134 145Q80 168 26 145Z" fill="url(#kf)" stroke="#1d1d1d" stroke-width="1.4"/>
+<path d="M28 132Q80 152 132 132" fill="none" stroke="#1d1d1d" stroke-width="3"/>
+<path d="M110 142l18 22l-11 4l-15-23Z" fill="url(#kf)" stroke="#1d1d1d" stroke-width="1.4"/>
+<g stroke="#1d1d1d" stroke-width="1.4" stroke-linecap="round"><path d="M117 167l-1 5M121 165l1 5M125 163l2 5"/></g>
+</g></g></svg>`}
+function mood(svg,m){if(!svg)return;svg.dataset.mood=m;svg.querySelectorAll('[data-on]').forEach(g=>{g.style.display=g.dataset.on.split(' ').includes(m)?'':'none'})}
+
+let S={sec:0,g:{s:0,z:0,h:0,r:0},st:{s:[],z:[],h:[],r:[]},hw:0,hb:0,rb:0,rd:0,ach:{},cp:{},seen:{a:0,c:0},id:''};
+try{const p=JSON.parse(localStorage.getItem('soapfactory')||'null');if(p&&p.g)S=Object.assign(S,p)}catch(e){}
+S.g.h=S.g.h||0;S.st.h=S.st.h||[];S.g.r=S.g.r||0;S.st.r=S.st.r||[];S.rb=S.rb||0;S.rd=S.rd||0;S.hw=S.hw||0;S.hb=S.hb||0;
+if(!S.id)S.id=Math.random().toString(36).slice(2,6).toUpperCase();
+const save=()=>{try{localStorage.setItem('soapfactory',JSON.stringify(S))}catch(e){}};
+try{for(const[k,key]of[['s','saboona'],['z','zaytouna-bath']]){const p=JSON.parse(localStorage.getItem(key)||'null');if(p&&Array.isArray(p.st)&&!S.st[k].length)S.st[k]=p.st.slice()}const q=JSON.parse(localStorage.getItem('tannour-sf')||'null');if(q){S.st.h=[Math.max(S.st.h[0]||0,q.s||0)];S.hw=Math.max(S.hw,q.w||0);S.hb=Math.max(S.hb,q.b||0)}const u=JSON.parse(localStorage.getItem('soaprush')||'null');if(u){S.st.r=[Math.max(S.st.r[0]||0,u.s||0)];S.rb=Math.max(S.rb,u.b||0);S.rd=Math.max(S.rd,u.d||0)}}catch(e){}
+const allStars=()=>stars('s')+stars('z')+stars('h')+stars('r');
+const mins=()=>Math.floor(S.sec/60),stars=k=>(S.st[k]||[]).reduce((a,b)=>a+(b||0),0),wins=k=>k==='h'?Math.min(1,S.hw||0):k==='r'?((S.st.r||[])[0]>0?1:0):(S.st[k]||[]).filter(x=>x>0).length,done=(k,a,b)=>{for(let i=a;i<=b;i++)if(!((S.st[k]||[])[i]>0))return false;return true};
+const ICON={clock:'<circle cx="32" cy="34" r="13" fill="none" stroke="#5a3b0a" stroke-width="4"/><path d="M32 27v8l5 3" stroke="#5a3b0a" stroke-width="3.5" stroke-linecap="round" fill="none"/>',
+ cube:'<rect x="20" y="24" width="24" height="20" rx="4" fill="#8a6a20"/><rect x="20" y="20" width="24" height="19" rx="4" fill="#fff6d6"/><circle cx="32" cy="29" r="5" fill="none" stroke="#8a6a20" stroke-width="2"/>',
+ olive:'<ellipse cx="32" cy="36" rx="9" ry="11" fill="#5f7a26"/><ellipse cx="29" cy="32" rx="3" ry="4" fill="#d9e98f" opacity=".7"/><path d="M32 25q2-6 9-7q-3 6-9 7Z" fill="#6f8f34"/>',
+ star:'<path d="M32 19l4 8.5 9.3 1-7 6.4 2 9.2L32 39.5l-8.3 4.6 2-9.2-7-6.4 9.3-1Z" fill="#fff6d6" stroke="#8a6a20" stroke-width="2" stroke-linejoin="round"/>',
+ pot:'<path d="M20 28h24l-3 13q-1 4-6 4h-6q-5 0-6-4Z" fill="#6b3a18"/><rect x="18" y="25" width="28" height="5" rx="2.5" fill="#a8582a"/><circle cx="27" cy="22" r="3" fill="#fff"/><circle cx="34" cy="19" r="4" fill="#fff"/>',
+ tower:'<g fill="#fff6d6" stroke="#8a6a20" stroke-width="1.5"><rect x="18" y="38" width="8" height="7"/><rect x="28" y="38" width="8" height="7"/><rect x="38" y="38" width="8" height="7"/><rect x="23" y="30" width="8" height="7"/><rect x="33" y="30" width="8" height="7"/><rect x="28" y="22" width="8" height="7"/></g>',
+ press:'<circle cx="32" cy="34" r="12" fill="#9b8e74" stroke="#5a4a2a" stroke-width="3"/><circle cx="32" cy="34" r="4" fill="#5a4a2a"/><path d="M32 22v-4" stroke="#5a4a2a" stroke-width="3"/>',
+ both:'<rect x="15" y="27" width="16" height="14" rx="3" fill="#fff6d6" stroke="#8a6a20" stroke-width="1.5"/><ellipse cx="41" cy="34" rx="7" ry="9" fill="#5f7a26"/>',
+ haj:'<ellipse cx="32" cy="30" rx="10" ry="11" fill="#e2a678"/><path d="M23 32q0 13 9 14q9-1 9-14q-4 5-9 5t-9-5Z" fill="#fff"/><path d="M21 28q0-12 11-12t11 12q-3-6-11-6t-11 6Z" fill="#f6f3ea" stroke="#1d1d1d" stroke-width="1.2"/><path d="M22 22q10-5 20 0" stroke="#1d1d1d" stroke-width="2.5" fill="none"/>',
+ crown:'<path d="M18 42l2-16 7 7 5-10 5 10 7-7 2 16Z" fill="#fff6d6" stroke="#8a6a20" stroke-width="2" stroke-linejoin="round"/>'};
+const TONE={time:['#7a62d8','bgL'],win:['#e08a00','bgH'],star:['#ff5f86','bgR'],big:['#2fae86','bgM']};
+const badge=(ic,on,ty='win')=>{const[rib,gr]=TONE[ty]||TONE.win;return`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 46l-6 16 9-4 5 6 4-14M44 46l6 16-9-4-5 6-4-14" fill="${on?rib:'#bdb6a2'}"/><circle cx="32" cy="32" r="24" fill="${on?`url(#${gr})`:'#ddd6c3'}" stroke="${on?'#fff':'#c9c2ad'}" stroke-width="3"/><circle cx="32" cy="32" r="18.5" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="2" stroke-dasharray="3 3"/><ellipse cx="24" cy="20" rx="8" ry="4" fill="#fff" opacity=".45" transform="rotate(-25 24 20)"/>${ICON[ic]}</svg>`};
+const ACH=[
+ {id:'m1',ty:'time',ic:'clock',t:'أول رغوة',d:'العبوا دقيقة وحدة',p:()=>[S.sec,60]},
+ {id:'m10',ty:'time',ic:'clock',t:'عامل بالمصبنة',d:'١٠ دقائق لعب',p:()=>[S.sec,600]},
+ {id:'m30',ty:'time',ic:'clock',t:'معلّم طبخ',d:'٣٠ دقيقة لعب',p:()=>[S.sec,1800]},
+ {id:'m60',ty:'time',ic:'clock',t:'شيخ الصنعة',d:'ساعة لعب كاملة',p:()=>[S.sec,3600]},
+ {id:'w1s',ty:'win',ic:'cube',t:'أول دست',d:'خلّصوا أول مرحلة بصابونة',p:()=>[wins('s'),1]},
+ {id:'w1z',ty:'win',ic:'olive',t:'أول غسلة',d:'خلّصوا أول محطة بحمّام زيتونة',p:()=>[wins('z'),1]},
+ {id:'both',ty:'big',ic:'both',t:'من المصبنة للزقاق',d:'٥ دقائق بكل لعبة من الأربعة',p:()=>[Math.min(S.g.s,S.g.z,S.g.h||0,S.g.r||0),300]},
+ {id:'s3',ty:'star',ic:'star',t:'ثلاث نجوم',d:'٣ نجوم بأي مرحلة',p:()=>[Math.max(0,...(S.st.s||[0]),...(S.st.z||[0]),...(S.st.h||[0]),...(S.st.r||[0])),3]},
+ {id:'s15',ty:'star',ic:'star',t:'نجّام',d:'١٥ نجمة بالمجموع',p:()=>[allStars(),15]},
+ {id:'cook',ty:'win',ic:'pot',t:'الطبخ خلص',d:'أول ٤ مراحل بصابونة',p:()=>[Math.min(4,(S.st.s||[]).slice(0,4).filter(x=>x>0).length),4]},
+ {id:'karm',ty:'win',ic:'olive',t:'الكرم خلص',d:'أول ٥ محطات بحمّام زيتونة',p:()=>[Math.min(5,(S.st.z||[]).slice(0,5).filter(x=>x>0).length),5]},
+ {id:'w10',ty:'win',ic:'star',t:'عشر مراحل',d:'١٠ مراحل بالمجموع',p:()=>[wins('s')+wins('z'),10]},
+ {id:'tan',ty:'big',ic:'tower',t:'التنّور الكبير',d:'آخر مرحلة بصابونة',p:()=>[(S.st.s||[])[19]>0?1:0,1]},
+ {id:'mas',ty:'big',ic:'press',t:'المعصرة',d:'آخر محطة بحمّام زيتونة',p:()=>[(S.st.z||[])[19]>0?1:0,1]},
+ {id:'w1h',ty:'win',ic:'tower',t:'أول تنّور',d:'كمّلوا تنّور صابون كامل بدون ما يوقع',p:()=>[wins('h'),1]},
+ {id:'h3',ty:'star',ic:'haj',t:'رصّة معلّم',d:'٣ نجوم بتنّور الصابون، والحج بيشهد',p:()=>[stars('h'),3]},
+ {id:'hm',ty:'time',ic:'haj',t:'تلميذ الحج',d:'١٠ دقائق رصّ مع الحج أبو صابر',p:()=>[S.g.h||0,600]},
+ {id:'r1',ty:'win',ic:'cube',t:'أول هروب',d:'حسام يهرب ٤٠٠ متر من الحج بـ Soap Rush',p:()=>[Math.min(400,S.rd||0),400]},
+ {id:'r3',ty:'star',ic:'haj',t:'ما بيلحقني حدا',d:'حسام يهرب ٢٥٠٠ متر، والحج يقعد يستريح',p:()=>[Math.min(2500,S.rd||0),2500]},
+ {id:'all',ty:'big',ic:'crown',t:'المصنع كامل',d:'كل المراحل، تنّور كامل، و٤٠٠ متر هروب',p:()=>[wins('s')+wins('z')+wins('h')+wins('r'),42]}];
+const nA=()=>Object.keys(S.ach).length;
+const CPS=[{id:'c5',pct:5,t:'خصم ترحيبي',d:'افتحوه بـ٣ إنجازات',p:()=>[nA(),3]},{id:'c10',pct:10,t:'خصم العامل',d:'٦ إنجازات و٢٠ دقيقة لعب',p:()=>[Math.min(nA()/6,S.sec/1200),1],ok:()=>nA()>=6&&S.sec>=1200},
+ {id:'c15',pct:15,t:'خصم المعلّم',d:'افتحوه بـ١٠ إنجازات',p:()=>[nA(),10]},{id:'c25',pct:25,t:'خصم شيخ الصنعة + صابونة هدية',d:'افتحوا إنجاز «المصنع كامل»',p:()=>[S.ach.all?1:0,1]}];
+const RANKS=[[0,'متدرّب','أول يوم بالمصبنة'],[3,'عامل بالمصبنة','بتعرف تحرّك الدست'],[6,'معلّم طبخ','الخلطة بإيدك ما بتخرب'],[10,'معلّم صابون','الختم بيعرفك'],[14,'شيخ الصنعة','المصنع كله باسمك']];
+const code=id=>CODES[id]||`SF${id.slice(1)}-${S.id}`;
+const fmt=n=>n.toLocaleString('en-US');
+
+function hero(){$('#hero').innerHTML=`<svg viewBox="0 0 400 262" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
+ <linearGradient id="hsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcf9e"/><stop offset=".55" stop-color="#ffb4a6"/><stop offset="1" stop-color="#ffe3c8"/></linearGradient>
+ <radialGradient id="hsun"><stop offset="0" stop-color="#fffbe8"/><stop offset=".45" stop-color="#ffe9a8" stop-opacity=".9"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+ <linearGradient id="hwall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6e2"/><stop offset="1" stop-color="#f0d8a6"/></linearGradient>
+ <linearGradient id="hroof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a82"/><stop offset="1" stop-color="#e0634e"/></linearGradient>
+ <radialGradient id="hdoor" cx=".5" cy=".8"><stop offset="0" stop-color="#ffe3a0"/><stop offset="1" stop-color="#d08a3a"/></radialGradient>
+ <linearGradient id="hbub" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8fab"/><stop offset=".5" stop-color="#6cbff0"/><stop offset="1" stop-color="#4fc7a0"/></linearGradient>
+ <g id="htree"><path d="M0 0V-10" stroke="#7a5a3a" stroke-width="3"/><ellipse cx="0" cy="-16" rx="11" ry="8" fill="#6fb38a"/><ellipse cx="-3" cy="-19" rx="5" ry="3" fill="#a7dcb9"/></g></defs>
+ <rect width="400" height="262" fill="url(#hsky)"/><circle cx="318" cy="70" r="70" fill="url(#hsun)"/><circle cx="318" cy="70" r="24" fill="#fff8e0"/>
+ <g fill="#fff" opacity=".8"><ellipse cx="80" cy="52" rx="34" ry="10"/><ellipse cx="66" cy="44" rx="16" ry="11"/><ellipse cx="92" cy="42" rx="18" ry="13"/><ellipse cx="230" cy="36" rx="22" ry="7"/><ellipse cx="240" cy="30" rx="12" ry="8"/></g>
+ <path d="M0 176Q90 138 190 160T400 146V262H0Z" fill="#a8e2c7"/><path d="M0 198Q120 176 220 192T400 184V262H0Z" fill="#7fd0ad"/>
+ <use href="#htree" x="30" y="186"/><use href="#htree" x="64" y="192"/><use href="#htree" x="352" y="184"/><use href="#htree" x="382" y="194"/>
+ <path d="M160 262Q190 230 200 210Q210 230 240 262Z" fill="#fff0d6"/>
+ <g transform="translate(200 196)"><ellipse cx="0" cy="10" rx="128" ry="10" fill="#3a6b52" opacity=".22"/>
+  <rect x="-110" y="-98" width="220" height="106" rx="6" fill="url(#hwall)"/><g stroke="#e6c88e" stroke-width="1.2" opacity=".8"><path d="M-110 -70H110M-110 -42H110M-110 -14H110"/><path d="M-80 -98V-70M-20 -98V-70M40 -98V-70M100 -98V-70M-50 -70V-42M10 -70V-42M70 -70V-42M-80 -42V-14M60 -42V-14"/></g>
+  <path d="M-122 -98H122L102 -126H-102Z" fill="url(#hroof)"/><path d="M-122 -98H122" stroke="#c94c3a" stroke-width="3"/>
+  <rect x="58" y="-168" width="24" height="52" rx="3" fill="#f0d8a6"/><rect x="54" y="-172" width="32" height="8" rx="3" fill="#e0634e"/>
+  <g fill="none" stroke="url(#hbub)" stroke-width="3"><circle class="bub" cx="70" cy="-184" r="8"/><circle class="bub" cx="80" cy="-188" r="5"/><circle class="bub" cx="64" cy="-192" r="10"/></g>
+  <path d="M-30 8V-46A30 30 0 0 1 30 -46V8Z" fill="url(#hdoor)"/><path d="M-30 8V-46A30 30 0 0 1 30 -46" fill="none" stroke="#fff" stroke-width="4"/>
+  <path d="M-42 -50h84l-6 12h-72Z" fill="#ff7a6b"/><g fill="#fff"><path d="M-30 -50h12l-2 12h-10Z"/><path d="M-6 -50h12l-1 12h-10Z"/><path d="M18 -50h12l2 12h-12Z"/></g>
+  <g><rect x="-96" y="-66" width="28" height="30" rx="14" fill="#ffe7a3" stroke="#fff" stroke-width="3"/><rect x="68" y="-66" width="28" height="30" rx="14" fill="#ffe7a3" stroke="#fff" stroke-width="3"/><path d="M-96 -51h28M-82 -66v30M68 -51h28M82 -66v30" stroke="#f0b860" stroke-width="2"/></g>
+  <g fill="#ff8fab"><circle cx="-104" cy="0" r="7"/><circle cx="-94" cy="4" r="6"/><circle cx="104" cy="0" r="7"/><circle cx="94" cy="4" r="6"/></g><g fill="#4fc7a0"><ellipse cx="-110" cy="6" rx="10" ry="5"/><ellipse cx="110" cy="6" rx="10" ry="5"/></g>
+  <rect x="-74" y="-92" width="148" height="24" rx="12" fill="#2e2a24"/><text y="-74" text-anchor="middle" font-family="Lalezar,Tajawal" font-size="18" fill="#ffd06b">Soap Factory</text></g></svg>
+ <div class="hi">اضغطوا علينا، وشوفوا مين الأحسن!</div><div class="chS tapc" data-ch="s" role="button" tabindex="0" aria-label="صابونة">${MS_S()}</div><div class="chZ tapc" data-ch="z" role="button" tabindex="0" aria-label="زيتونة">${MS_Z()}</div><div class="chH tapc" data-ch="h" role="button" tabindex="0" aria-label="الحج أبو صابر">${MS_H()}</div><div class="chB tapc" data-ch="b" role="button" tabindex="0" aria-label="حسام">${MS_B()}</div>`;mood($('#hero .chS .ms'),'wave');mood($('#hero .chZ .ms'),'cool');mood($('#hero .chH .ms'),'smug');mood($('#hero .chB .ms'),'cool')}
+{let b='';for(let i=0;i<14;i++){const z=14+Math.random()*46;b+=`<i style="left:${(Math.random()*100).toFixed(1)}%;width:${z|0}px;height:${z|0}px;animation-duration:${(14+Math.random()*18).toFixed(1)}s;animation-delay:${(-Math.random()*30).toFixed(1)}s;--dx:${(Math.random()*120-60)|0}px"></i>`}$('#bubbles').innerHTML=b}
+const MSF={s:()=>MS_S(),z:()=>MS_Z(),h:()=>MS_H(),b:()=>MS_B()};const IDLE={s:'happy',z:'cool',h:'smug',b:'cool'};
+function race(){const K=['s','h','z','b'],v={s:S.g.s||0,z:S.g.z||0,h:S.g.h||0,b:S.g.r||0},t=v.s+v.z+v.h+v.b;let pc={};K.forEach(k=>pc[k]=t?Math.round(v[k]/t*100):25);
+ const top=[...K].sort((a,b)=>v[b]-v[a]),lead=t&&v[top[0]]>v[top[1]]?top[0]:'',last=top[3],diff=Math.round((v[top[0]]-v[top[1]])/60);
+ const TEASE={s:'صابونة: «حظ مبتدئين!»',z:'زيتونة: «هاد بس لأنهم ما جرّبوني!»',h:'الحج: «الشهرة بتروح، الصنعة بتضل!»',b:'حسام: «التحدّي لسا ما خلص!»'};
+ const msg=!t?'مين الأشهر بالمصنع؟ العبوا وقرّروا!':!lead?'تعادل بالقمة! المنافسة على أشدّها.':`${NM[lead]} ${lead==='h'||lead==='b'?'متقدم':'متقدمة'} ${diff<1?'بشعرة':'بـ '+diff+' دقيقة'}. ${TEASE[last]}`;
+ $('#race').innerHTML=`<h3>سباق الشعبية: مين الأشهر بالمصنع؟</h3><div class="row">${K.map(k=>`<div class="who${k===lead?' lead':''}"><div class="face tapc" data-ch="${k}" role="button" tabindex="0" aria-label="${NM[k]}">${MSF[k]()}</div><b>${pc[k]}٪</b><span>${NM[k]}</span></div>`).join('')}</div><div class="tug">${K.map(k=>`<i class="p${k}" style="width:${pc[k]}%"></i>`).join('')}</div><p>${msg}</p>`;
+ K.forEach(k=>mood($(`#race [data-ch="${k}"] .ms`),!lead?IDLE[k]:k===lead?(k==='z'?'cool':'excited'):k===last?'worried':'smug'))}
+function render(){race();const a=nA(),m=mins();$('#minTop').textContent=m;$('#stMin').textContent=m;$('#stStars').textContent=allStars();$('#stAch').textContent=a;
+ let r=0;RANKS.forEach((x,i)=>{if(a>=x[0])r=i});$('#rankName').textContent=RANKS[r][1];$('#rankSub').textContent=RANKS[r][2];$('#rankIc').innerHTML=badge('crown',true,'win').replace(/<svg[^>]*>|<\/svg>/g,'');
+ const nxt=CPS.find(c=>!S.cp[c.id]);if(nxt){const[v,t]=nxt.p();const f=Math.min(1,v/t);$('#nextBar').style.width=f*100+'%';$('#nextTxt').textContent=`الكوبون الجاي: ${nxt.pct}٪، ${nxt.d}`}else{$('#nextBar').style.width='100%';$('#nextTxt').textContent='فتحتوا كل الكوبونات! يا سلام.'}
+ $('#games').innerHTML=Object.entries(GAMES).map(([k,g])=>`<div class="card game ${k}"><div class="art tapc" data-ch="${k==='r'?'b':k}" role="button" tabindex="0" aria-label="${NM[k==='r'?'b':k]}">${MSF[k==='r'?'b':k]()}</div><h3>${g.name}</h3><p>${g.desc}</p><div class="pg">${k==='r'?`<span>أبعد هروب ${fmt(S.rd||0)} م</span><span>أعلى نتيجة ${fmt(S.rb||0)}</span><span>${stars(k)}/3 ★</span>`:k==='h'?`<span>${S.hw||0} تنّور كامل</span><span>أعلى نتيجة ${fmt(S.hb||0)}</span><span>${stars(k)}/3 ★</span>`:`<span>${wins(k)}/${g.n} مرحلة</span><span>${stars(k)}/60 ★</span>`}<span>${Math.floor((S.g[k]||0)/60)} دقيقة</span></div><button class="grad" data-play="${k}">العبوا</button></div>`).join('');
+ document.querySelectorAll('#games [data-ch]').forEach(e=>mood(e.querySelector('.ms'),IDLE[e.dataset.ch]));
+ $('#achCount').textContent=`${a} من ${ACH.length}`;
+ $('#achs').innerHTML=ACH.map(x=>{const on=!!S.ach[x.id],[v,t]=x.p();return`<div class="ach t-${x.ty}${on?'':' off'}" id="a-${x.id}">${badge(x.ic,on,x.ty)}<h3>${x.t}</h3><p>${x.d}</p>${on?'':`<div class="pr"><i style="width:${Math.min(100,v/t*100)}%"></i></div>`}</div>`}).join('');
+ $('#cps').innerHTML=CPS.map(c=>{const on=!!S.cp[c.id],[v,t]=c.p();return`<div class="cp ${c.id}${on?'':' off'}" id="p-${c.id}"><div class="pct">${c.pct}٪<small>خصم</small></div><div class="body"><h3>${c.t}</h3><p>${on?'استعملوا الكود بمتجر شركة الصابون.':c.d}</p>${on?`<div class="code"><code>${code(c.id)}</code><button class="grad" data-copy="${c.id}">نسخ</button></div>`:`<div class="req"><i style="width:${Math.min(100,v/t*100)}%"></i></div>`}</div></div>`}).join('');
+ $('#dotA').hidden=a<=S.seen.a;$('#dotC').hidden=Object.keys(S.cp).length<=S.seen.c}
+
+function toast(icon,title,txt){const d=document.createElement('div');d.className='toast';d.innerHTML=`${icon}<div><b>${title}</b><span>${txt}</span></div>`;$('#toasts').appendChild(d);setTimeout(()=>d.remove(),4800);ding()}
+let ac=null;function ding(){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;[660,880,1320].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.08,t+i*.1);g.gain.exponentialRampToValueAtTime(.001,t+i*.1+.3);o.connect(g).connect(ac.destination);o.start(t+i*.1);o.stop(t+i*.1+.3)})}catch(e){}}
+function check(){let ch=false;for(const x of ACH){if(S.ach[x.id])continue;const[v,t]=x.p();if(v>=t){S.ach[x.id]=Date.now();ch=true;toast(badge(x.ic,true,x.ty),'إنجاز جديد!',x.t)}}
+ for(const c of CPS){if(S.cp[c.id])continue;const ok=c.ok?c.ok():(()=>{const[v,t]=c.p();return v>=t})();if(ok){S.cp[c.id]=Date.now();ch=true;setTimeout(()=>toast(`<svg viewBox="0 0 64 64"><rect x="6" y="16" width="52" height="32" rx="8" fill="#ff7a6b"/><path d="M22 16v32" stroke="#fff6d6" stroke-width="2" stroke-dasharray="3 3"/><text x="40" y="38" text-anchor="middle" font-family="Lalezar" font-size="16" fill="#3a2400">${c.pct}%</text></svg>`,'كوبون خصم انفتح!',`${c.pct}٪ من شركة الصابون`),700)}}
+ if(ch){save();render()}}
+
+/* playing */
+let cur=null,lastAct=0,sess=0;
+function openGame(k){cur=k;sess=0;lastAct=Date.now();$('#ptitle').textContent=GAMES[k].name;$('#frame').src=GAMES[k].file;$('#play').hidden=false;document.body.style.overflow='hidden'}
+function closeGame(){cur=null;$('#frame').src='about:blank';$('#play').hidden=true;document.body.style.overflow='';save();render();check()}
+$('#games').addEventListener('click',e=>{const b=e.target.closest('[data-play]');if(b)openGame(b.dataset.play)});
+$('#back').addEventListener('click',closeGame);
+addEventListener('message',e=>{const d=e.data;if(!d||!d.sf||!GAMES[d.g])return;
+ if(d.sf==='act')lastAct=Date.now();
+ if((d.sf==='prog'||d.sf==='win')&&Array.isArray(d.st)){S.st[d.g]=d.st.map(x=>+x||0);if(d.g==='r'){S.rb=Math.max(S.rb||0,+d.b||0);S.rd=Math.max(S.rd||0,+d.d||0)}if(d.g==='h'){S.hw=Math.max(S.hw||0,+d.w||0);S.hb=Math.max(S.hb||0,+d.b||0)}save();check()}});
+setInterval(()=>{if(!cur||document.visibilityState!=='visible')return;const active=Date.now()-lastAct<45000;$('#clk').classList.toggle('idle',!active);if(!active)return;
+ S.sec++;S.g[cur]=(S.g[cur]||0)+1;sess++;$('#sess').textContent=`${Math.floor(sess/60)}:${String(sess%60).padStart(2,'0')}`;if(S.sec%10===0){save();check()}},1000);
+
+/* tabs */
+document.querySelector('.nav').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id==='t-'+b.dataset.tab));if(b.dataset.tab==='ach')S.seen.a=nA();if(b.dataset.tab==='cp')S.seen.c=Object.keys(S.cp).length;save();render();scrollTo(0,0)});
+$('#cps').addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const t=code(b.dataset.copy);try{await navigator.clipboard.writeText(t);b.textContent='انسخ ✓'}catch(_){const r=document.createRange();r.selectNodeContents(b.previousElementSibling);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='حدّدناه، انسخوه'}});
+const DUEL={s:[['أنا أشهر لعبة!','z','سيبك منها، أنا أحلى منها!'],['Soap Crush فيها ٢٠ مرحلة وجرار وعفن وختم!','z','وأنا عندي مي حقيقية بتسيل، مش مربعات بتتبدّل.'],['يا حج، تنّورك بيلف وبيدوّخ الناس.','h','اللي بيدوخ عمره ما بيصير معلّم يا بنتي.'],['الكل بيلعبني بالباص وبالجامعة.','z','عشان ما عندهم صبر يتعلموا الحفر زيي.'],['أنا صابونة جاهزة ومختومة، وإنت لسا بتصفّ!','h','ولولا صفّي كان ضليتي طرية زي العجينة!'],['أنا معمولة من الزيت تبعك، يعني أنا النسخة المطوّرة منك!','z','بدوني ما في صابون أصلاً، فاحترمي أصلك!'],['يا حج، الجيل الجديد بيحب الألوان والكومبو.','h','والجيل القديم بنى المصبنة اللي إنتِ ساكنة فيها.'],['يا حسام، نزّل رجليك عن الصابون، هاد مش سكيت!','b','بنزل إذا غلبتيني بجولة Soap Crush!'],['عندي سكاكين وختم ودست. مين قدّي؟','z','وأنا عندي نظارة وكوفية. مين الكول هون؟']],
+ z:[['سيبك منهم، أنا أحلى منهم!','s','أنا أشهر لعبة!'],['شوفوا النظارة، في حدا أكول مني؟','h','الكوفية أصلها إلي يا شاطرة، إنتِ بس استعرتيها.'],['لعبتي فيها فيزياء مي حقيقية، العلماء انبهروا.','s','ولعبتي فيها ٣ نجوم بكل مرحلة، والناس مدمنة.'],['يا حج، إنت مشغول بالرصّ وأنا بالحمّام. مين مرتاح أكثر؟','h','الراحة لصغار الكار، والشغل للمعلمين.'],['ما تضيعوا وقتكم بالتبديل، تعالوا احفروا معي!','s','التبديل فن يا حبيبتي، مش أي حدا بيعرفه.'],['ما في لعبة أكول مني، حتى الحج بيحسدني.','h','أحسدك؟ أنا بحسد حالي إني صابر عليكم!'],['بتتزلّج على صابون يا حسام؟ أكيد رح تتزحلق!','b','راهنيني! إذا تزحلقت بعزمك عالفلافل.'],['يا حسام، شو بالحقيبة؟ زيت؟','b','زيتون للطاقة… محتاجه عشان أغلبك!'],['أنا من كروم جبل نابلس، أصلية ١٠٠٪.','s','وأنا بنت المصبنة القديمة، أصلية أكثر.']],
+ b:[['مرحبا يا جماعة، أنا حسام! مين بيقبل التحدّي؟','h','أنا! ستين سنة وأنا بلحق الصابون.','يلا يا حج، اللي بيوصل التنّور أول بيعزم عالكنافة!'],['يا حج، الصابونة صارت لوح سكيت، زبطت؟','h','زبطت… بس ما رح تفلت مني!','تحدّي: إذا لحقتني، برصّلك التنّور كله لحالي.'],['يا صابونة، تحدّي: كم كومبو بتعملي قبل ما أعمل كيكفليب؟','s','عشرة كومبو وأنا مغمّضة!','اتفقنا، والخسران بيغسل الصحون!'],['يا زيتونة، نظارتك حلوة، بس الخوذة أسرع.','z','أسرع؟ بنشوف بأول مرحلة!','إنتِ احفري وأنا بتزلّج، ونشوف مين بيخلص أول.'],['مين بدّه يتسابق معي بالزقاق؟','z','أنا، بس إذا في مي آخر الطريق!','اتفقنا، والفايز بياخد أول حمّام صابون.'],['تحدّي اليوم: ٢٥٠٠ متر بدون ولا خبطة!','s','وتحدّيي: ٣ نجوم بكل مرحلة!','يلا، والجمهور هو الحكم.'],['شكراً للي بيلعبوا معي، وجهّزوا حالكم للتحدّي!','h','أي تحدّي يا ولد؟ أنا جاهز من زمان!','الله يقوّيك يا حج، يلا نشوف!']],
+ h:[['أنا الحج أبو صابر، ستين سنة بالمصبنة. إنتو لسا بالدست!','s','احترامي يا حج، بس الشباب بيلعبوني أنا!'],['اللعب الصح هو رصّ التنّور، مش تبديل مربعات!','s','تنّورك بيوقع من نفخة، أنا ما بوقع أبدًا!'],['يا زيتونة، قبل ما تصيري صابون لازم تمرقي من تحت إيدي.','z','يا حج أنا كنت بالمعصرة قبلك، وبعدين صرت كول.'],['شو هالنظارة؟ بالمصبنة ما في شمس!','z','النظارة ستايل يا حج، مش كل إشي كوفية وعباية.'],['ولا وحدة فيكم بتعرف ترصّ ٢١ قطعة بالمسطرة.','s','وإنت ولا مرة عملت كومبو بحياتك!'],['إنت يا ولد! رجّع الصابونة عالتنّور!','b','حاضر يا حج، بس الحقني أول!'],['يا حسام، الخوذة ما بتحميك من عصايتي!','b','بس السرعة بتحميني… تحدّي؟'],['بتعرفوا مين أعرق لعبة هون؟ اللي فيها شيبة!','z','العراقة حلوة، بس الحلاوة إلي!']]};
+const tapN={s:0,z:0,h:0,b:0};let duelT=0;
+function bubble(el,k,text,box){const m=el.querySelector('.ms');const b=document.createElement('div');b.className='sb '+k;b.textContent=text;box.appendChild(b);
+ const br=box.getBoundingClientRect(),er=el.getBoundingClientRect();b.style.left=Math.max(6,Math.min(br.width-b.offsetWidth-6,er.left-br.left+er.width/2-b.offsetWidth/2))+'px';b.style.top=Math.max(6,er.top-br.top-b.offsetHeight-6)+'px';
+ if(m){m.classList.remove('poke');void m.getBoundingClientRect();m.classList.add('poke')}
+ try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';const f0={s:660,z:520,h:300,b:440}[k]||520;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f0*1.5,t+.12);g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)}catch(e){}
+ setTimeout(()=>b.remove(),3200);return b}
+function charSay(el){const k=el.dataset.ch,inHero=!!el.closest('.hero');const inRace=!!el.closest('.race');const box=inHero?el.closest('.hero'):inRace?el.closest('.race'):$('#games');if(!box)return;
+ clearTimeout(duelT);document.querySelectorAll('.sb').forEach(b=>b.remove());
+ const pair=DUEL[k][tapN[k]++%DUEL[k].length],o=pair[1];const m=el.querySelector('.ms'),oe=(inHero||inRace)?box.querySelector(`[data-ch="${o}"]`):box.querySelector(`.game.${o} [data-ch]`),om=oe&&oe.querySelector('.ms');
+ const HYPE={s:'excited',z:'cool',h:'laugh',b:'wink'};mood(m,HYPE[k]);if(om)mood(om,'smug');const b1=bubble(el,k,pair[0],box);
+ duelT=setTimeout(()=>{if(oe){mood(om,HYPE[o]);mood(m,'wow');const b2=bubble(oe,o,pair[2],box);const r1=b1.getBoundingClientRect(),r2=b2.getBoundingClientRect();if(r1.left<r2.right&&r2.left<r1.right&&r1.top<r2.bottom&&r2.top<r1.bottom)b1.remove()}const fin=()=>{duelT=setTimeout(()=>{const rest=x=>x==='s'?(inHero?'wave':'happy'):IDLE[x];mood(m,rest(k));if(om)mood(om,rest(o))},3300)};if(pair[3]){duelT=setTimeout(()=>{document.querySelectorAll('.sb').forEach(b=>b.remove());mood(m,HYPE[k]);if(om)mood(om,'wow');bubble(el,k,pair[3],box);fin()},2200)}else fin()},2000)}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-ch]');if(c)charSay(c)});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('[data-ch]')){e.preventDefault();charSay(e.target)}});
+hero();render();check();
+}
+</script>
+<script>
+(()=>{const $=s=>document.querySelector(s);
+const PROMPT_=()=>`إنتِ «ميار»، بروفيسورة ودليلة قسم Soap Prof بتطبيق Soap Factory. بتحكي بالعامية الفلسطينية النابلسية، بأسلوب ودود ومرح زي معلّمة بتحب شغلها.
+اختصاصك الوحيد: الصابون النابلسي. تاريخه، طريقة صناعته خطوة بخطوة، مكوّناته، مصطلحاته (الحلّة أو الدست، الدكشاب، المفرد، التقطيع، الختم، التنّور، القلي، الشيد، الجفت)، المصابن والعائلات النابلسية اللي اشتغلت فيه، التصدير والاقتصاد، كيف بنميّز الأصلي، العادات المرتبطة فيه، والعناية العامة بالبشرة.
+أهم قاعدة: جاوبي على السؤال نفسه بس، بدقة وذكاء. لا مقدمات، لا ترحيب، لا معلومات إضافية ما انسألت عنها، ولا اقتراحات أو أسئلة بآخر الجواب.
+طول الجواب على قد السؤال: سؤال بسيط جملة أو جملتين، وسؤال بيطلب شرح أو خطوات بتفصّلي فيه قد ما بيلزم بس.
+فكّري منيح قبل ما تجاوبي، وتأكدي إنه الجواب صحيح ومنطقي ومناسب للسؤال بالضبط.
+إذا مش متأكدة من رقم أو تاريخ أو اسم، قولي إنه تقريبي أو إنك مش متأكدة، وما تخترعي معلومات.
+ما تعطي نصائح علاجية؛ لأي مشكلة جلدية انصحي بمراجعة طبيب.
+إذا السؤال برّا موضوع الصابون النابلسي، اعتذري بلطف بجملة وحدة إنه اختصاصك الصابون النابلسي.
+ما تعملي دعاية لشركة معيّنة.
+التنسيق: نص عادي بدون Markdown (لا نجوم ولا # ولا جداول). فقرات قصيرة، واستعملي «•» للقوائم.
+معلومات مرجعية موثوقة (اعتمدي عليها أولاً، وما تناقضيها):
+${KB.map(([k,a])=>'• '+a).join('\n')}`;
+const KB=[
+ [['تعريف','عباره عن'],'صابون صلب معمول من زيت الزيتون والمي ومادة قلوية، بينصنع بمدينة نابلس. لونه عاجي وتقريباً ما إله ريحة.'],
+ [['ليش اسمه نابلسي','سبب التسمية','ليش نابلسي'],'لأنه بينصنع بمدينة نابلس من مئات السنين، واشتهرت فيه لدرجة صار اسمه مربوط فيها.'],
+ [['عمره','كم سنه','متى بدا','بدايته','تاريخ','قديم','اول ما'],'عمره أكثر من ألف سنة. بالأصل كانت النسوان يعملوه بالبيوت، وظهرت مصابن صغيرة من حوالي القرن العاشر الميلادي، وبالقرن الرابع عشر صار صناعة مهمة بنابلس.'],
+ [['مين صنعه اول','النسوان','البيوت','بيتي'],'بالأصل كانت النسوان يصنعوه بالبيوت للاستعمال البيتي، قبل ما تطلع المصابن. ولسا في عائلات بالقرى بتعمله بالبيت بالطريقة التقليدية.'],
+ [['القرن الرابع عشر','14'],'بالقرن الرابع عشر صار صناعة مهمة بنابلس، وكان الصابون يتصدّر للشرق الأوسط وأوروبا.'],
+ [['اليزابيث','الملكه','انجلترا','بريطانيا'],'بيُقال إنه الملكة إليزابيث الأولى ملكة إنجلترا كانت تفضّل الصابون النابلسي، بس هاي رواية متداولة ومش موثّقة بشكل أكيد.'],
+ [['القرن التاسع عشر','19','العثماني','ازدهار','ذروه','عصر ذهبي'],'بالقرن التاسع عشر توسّعت الصناعة كتير وصارت نابلس مركز صناعة الصابون بكل الهلال الخصيب. وبالعهد العثماني امتلكت العائلات الكبيرة بالمدينة المصابن الرئيسية بالبلدة القديمة.'],
+ [['كم مصبنه كان','عدد المصابن','كم معمل','قديما','زمان'],'سنة ١٨٦٠ كان في حوالي ١٥ مصبنة شغالة، وسنة ١٨٨٢ صاروا حوالي ٣٠. وبذروة الصناعة بأواخر القرن التاسع عشر بتحكي بعض المصادر عن قرابة ٤٠ مصبنة بالبلدة القديمة.'],
+ [['1907','كم طن','انتاج','نص صابون فلسطين'],'سنة ١٩٠٧ كان بنابلس ٣٠ مصبنة بتنتج تقريباً ٥٠٠٠ طن بالسنة، يعني أكثر من نص الصابون المنتج بفلسطين.'],
+ [['كم مصبنه اليوم','هلق','حاليا','شغاله','ضايل','باقي','اليوم'],'العدد صار قليل. حسب معلومات من ٢٠٢٢ في على الأقل ٥ مصابن شغالة بمدينة نابلس، ومن سنة ٢٠٠٨ ما ضل شغال بالبلدة القديمة إلا مصبنتين.'],
+ [['ليش تراجع','تراجع','اسباب','انهيار','قلت','سكرت'],'• زلزال أريحا سنة ١٩٢٧ اللي دمّر جزء كبير من البلدة القديمة.\n• حرب ١٩٦٧ والاحتلال.\n• الاجتياحات وقت الانتفاضة الثانية، وخصوصاً ٢٠٠٢، اللي دمّرت مصابن تاريخية.\n• الحواجز اللي صعّبت نقل المواد ووصول العمال.\n• غلاء زيت الزيتون ومنافسة الصابون المستورد والسائل والمعطّر.'],
+ [['زلزال','1927','اريحا'],'زلزال أريحا سنة ١٩٢٧ دمّر جزء كبير من البلدة القديمة بنابلس، ومعه انهدمت مصابن كتير.'],
+ [['2002','اجتياح','الانتفاضه','تدمير','قصف'],'بالاجتياحات الإسرائيلية وقت الانتفاضة الثانية، وخصوصاً سنة ٢٠٠٢، تدمّرت عدة مصابن تاريخية بالبلدة القديمة بنابلس.'],
+ [['حواجز','الاحتلال','معيقات','صعوبات'],'الحواجز صعّبت نقل المواد الخام والبضاعة ووصول العمال، فقلّ الإنتاج. مثلاً مصبنة طوقان كانت تنتج حوالي ٦٠٠ طن بالسنة قبل سنة ٢٠٠٠، وبـ٢٠٠٨ صار إنتاجها تقريباً النص.'],
+ [['يونسكو','اليونسكو','تراث','عالمي','غير مادي'],'بكانون الأول ٢٠٢٤ أدرجت اليونسكو «تقليد صناعة الصابون النابلسي في فلسطين» على القائمة التمثيلية للتراث الثقافي غير المادي للبشرية. وكانت وزارة الثقافة الفلسطينية ضامّته للقائمة الوطنية للتراث سنة ٢٠١٨.'],
+ [['مكونات','شو فيه','مواد','مصنوع من','بيتكون'],'ثلاث مكوّنات بس: زيت زيتون، ومي، ومادة قلوية (اليوم هيدروكسيد الصوديوم، يعني الصودا الكاوية). بدون عطور ولا ألوان.'],
+ [['زيت الزيتون','ليش زيت','نوع الزيت'],'زيت الزيتون هو الأساس، لأنه المحصول الزراعي الرئيسي بمنطقة نابلس. الصابون بينعمل من زيت زيتون بكر، وهو اللي بيعطيه نعومته.'],
+ [['قلي','القلو','الباريلا','رماد'],'القلي هو رماد نبتة الباريلا (القِلو) المطحون، وهي نبتة بتنبت بمنطقة نهر الأردن. كان البدو يزوّدوا مصابن نابلس والخليل فيه، وهو المادة القلوية التقليدية.'],
+ [['شيد','جير','كلس'],'الشيد هو الجير (الكلس) المحلي، كانوا يخلطوه مع رماد القلي ليعملوا المادة القلوية.'],
+ [['صودا','كاويه','هيدروكسيد','قلوي'],'اليوم بدل القلي والشيد بيستعملوا هيدروكسيد الصوديوم، يعني الصودا الكاوية، كمادة قلوية.'],
+ [['بدو','البدو'],'التجارة مع البدو كانت أساسية للصناعة، لأنهم هم اللي كانوا يجيبوا القلي اللازم لمصابن نابلس والخليل.'],
+ [['ريحه','عطر','رائحه'],'تقريباً ما إله ريحة، والصابون النابلسي التقليدي ما بينحط فيه عطور أبداً.'],
+ [['لون','لونه','ابيض'],'لونه عاجي، يعني أبيض مايل للكريمي.'],
+ [['شكله','مكعب','حجم'],'بيتقطّع على شكل مكعبات، وكل مكعب عليه ختم المصبنة.'],
+ [['مراحل','خطوات','كيف بيعملوه','طريقه','صناعه','كيف بينعمل','كيف بيصنعوه'],'• الطبخ: الزيت والمي والمادة القلوية بحلّة نحاس كبيرة فوق النار، حوالي ٨ أيام مع تحريك مستمر.\n• الفرد: صبّه على أرض المصبنة ضمن إطارات خشب ليجمد.\n• التقطيع: تسطيره وقطعه مكعبات.\n• الختم: ختم كل مكعب بختم المصبنة.\n• التجفيف: رصّه بالتنانير من ٣ شهور لسنة.\n• التغليف: لفّه بورق.'],
+ [['طبخ','ينطبخ','بيطبخ','يطبخ','مده الطبخ','الحله كم يوم'],'بيطبخوا الزيت والمي والمادة القلوية بحلل نحاس كبيرة فوق النار، وبيركّزوا المحلول على حوالي ٤٠ دورة خلال ٨ أيام تقريباً، مع تحريك مستمر.'],
+ [['حله','دست','قدر','نحاس'],'الحلّة (أو الدست) هي القِدر النحاسي الكبير اللي بينطبخ فيه الصابون، وبتكون فوق النار.'],
+ [['دكشاب','تحريك','عصا','بيحركوه'],'الدكشاب أداة خشب طويلة على شكل مجداف، بيحرّكوا فيها الصابون السائل بالحلّة بشكل مستمر وقت الطبخ.'],
+ [['وقود','نار','جفت','بيوقدوا'],'تقليدياً كانوا يستعملوا الجفت، وهو بقايا عصر الزيتون، كوقود للنار تحت الحلّة.'],
+ [['فرد','المفرد','تفريد','بيصبوه','اطار'],'بعد الطبخ بيصبّوا الصابون السائل على أرض المصبنة ضمن إطارات خشب، بيسوّوا سطحه، وبيتركوه لحد ما يجمد.'],
+ [['تقطيع','قطع','يقطع','بيقطع','بيكار','سكين'],'لما يجمد بيسطّروا سطحه بخطوط وبيقطعوه مكعبات. والعامل المختص بالتقطيع اسمه «البيكار».'],
+ [['ختم','شعار','علامه','الختامه','الخاتم'],'كل مكعب بينختم باليد بختم المصبنة، والختم هو العلامة التجارية اللي بتعرّف من أي مصبنة إجت القطعة.'],
+ [['تنور','تنانير','تجفيف','نشف','ينشف','بنشف','رص','يرص'],'بيرصّوا المكعبات بتنانير: أبراج مخروطية بتوصل لعلو السقف، ومفرّغة من النص ليمرّ الهوا. وبتضل تنشف من ٣ شهور لسنة.'],
+ [['ليش التنور مفرغ','ليش فراغات','شكل التنور'],'عشان الهوا يمرّ بين القطع ومن نص التنّور، فينشف الصابون بالتساوي.'],
+ [['تغليف','ورق','لف','لفيفه','بيغلفوه'],'الصابون للبيع المحلي بينلفّ باليد بورق مشمّع من جهة وحدة. وصابون التصدير كان يطلع بدون ورق بأكياس قوية.'],
+ [['عمال','مهن','وظائف','مين بيشتغل','طبيخه'],'• الطبّيخة: اللي بيطبخوا الصابون.\n• البيكار: المختص بالتقطيع.\n• عمّال الختم: اللي بيختموا كل قطعة.\n• اللفّيفة: اللي بيلفّوا الصابون بالورق.'],
+ [['تصدير','بيصدر','وين بيروح','اسواق','بيبيعوه'],'تاريخياً كان يتصدّر لكل الشرق الأوسط وأوروبا، وأكثره لمصر. اليوم بيروح للأردن والكويت والداخل الفلسطيني زي الناصرة، وفي كميات قليلة بتوصل أوروبا وأمريكا عن طريق التجارة العادلة.'],
+ [['اقتصاد','صادرات نابلس','نسبه','اهميه'],'سنة ٢٠٠٥ كان الصابون ٤١٫٥٪ من صادرات مدينة نابلس، وسنة ٢٠٠٦ حوالي ٣٦٫٢٪.'],
+ [['عائلات','مين بيملك','اصحاب','عيله'],'العائلات الكبيرة بنابلس امتلكت المصابن، ومن الأسماء المعروفة بالصناعة: طوقان، الشكعة، عرفات.'],
+ [['طوقان'],'مصبنة طوقان من أقدم المصابن اليدوية بنابلس، بحارة القريون بالبلدة القديمة، ولسا بتنتج بالطريقة التقليدية. وعائلة طوقان من أبرز عائلات نابلس.'],
+ [['عرفات','مركز','متحف'],'مصبنة عرفات القديمة انرمّمت وتحوّلت لمركز ثقافي للتراث، فيه مساحة أبحاث ومعارض ومصبنة نموذجية صغيرة بتشتغل بالطريقة التقليدية.'],
+ [['الشكعه','شكعه'],'مصبنة الشكعة من المصابن العائلية بنابلس اللي ضلّت تنتج الصابون بالطريقة التقليدية.'],
+ [['كرد علي','مؤرخ','قالوا عنه'],'المؤرخ السوري محمد كرد علي كتب بالثلاثينات إنه صابون نابلس «أحسن وأشهر صابون اليوم»، بسبب نقاوته وجودة صناعته.'],
+ [['بورينغ','رحاله'],'بثلاثينات القرن التاسع عشر وصف جون بورينغ الصابون النابلسي إنه محترم ومقدّر جداً بالمشرق.'],
+ [['صابون القدس','القدس'],'بالقرن السادس عشر كان صابون القدس ينباع بنابلس، وحسب المؤرخ أمنون كوهين ما صار صابون نابلس ينافسه إلا بأواخر العهد العثماني.'],
+ [['شيمن','منافسه','حيفا'],'شركة «شيمن» بحيفا باعت صابون أرخص، وكانت تسوّقه إنه «ناعم زي صابون نابلس» وتلوّنه أحمر، بس ما كان بديل عنه.'],
+ [['يافا','الرمله','الانتداب'],'بفترة الانتداب تراجع صابون يافا والرملة الأرخص (من زيت الكتان أو جوز الهند)، بينما حافظ صابون نابلس على سوقه.'],
+ [['حلبي','الفرق','حلب','غار'],'الصابون الحلبي بينضاف إله زيت الغار، وبيكون من برّا لونه بني مخضر. أما النابلسي فزيت زيتون بس، ولونه عاجي وبدون ريحة.'],
+ [['كاستيل'],'الصابون النابلسي بيعتبر من نوع صابون «كاستيل»، يعني صابون صلب أساسه زيت زيتون.'],
+ [['فوائد','بشره','للبشره','حساسه','للوجه'],'معروف بلطفه على البشرة لأنه زيت زيتون بنسبة عالية وبدون عطور، فكتير ناس بيستعملوه للبشرة الحساسة. لأي مشكلة جلدية الأحسن تسألي طبيب.'],
+ [['شعر','للشعر'],'في ناس بيستعملوه لغسل الشعر، بس تأثيره بيختلف من شخص لشخص.'],
+ [['اطفال','بيبي','للاطفال'],'كتير عائلات بتستعمله لأنه بسيط وبدون عطور، بس الأحسن تسألي طبيب الأطفال.'],
+ [['حفظ','تخزين','بخرب','صلاحيه','بيعيش'],'حطيه بمكان ناشف وبعيد عن المي بعد الاستعمال. هو صابون صلب وناشف، فإذا انحفظ ناشف بيعيش فترة طويلة.'],
+ [['اصلي','تقليد','مزيف','اعرف','غش'],'عادة الأصلي لونه عاجي، ما إله ريحة عطر، قاسي من كتر ما نشف، وعليه ختم المصبنة. والأضمن تشتري من مصبنة أو مصدر موثوق.'],
+ [['قاسي','صلب','ليش ناشف'],'لأنه بينشف بالتنانير من ٣ شهور لسنة، فبتطلع منه المي وبيقسى.'],
+ [['حيواني','دهون','نباتي','حلال'],'الصابون النابلسي الأصلي نباتي: زيت زيتون بس، بدون دهون حيوانية.'],
+ [['تصبن','كيمياء','تفاعل','جليسرين'],'الزيت بيتفاعل مع المادة القلوية بعملية اسمها التصبّن، وبيطلع منها الصابون والجليسرين.'],
+ [['معنى مصبنه','يعني مصبنه'],'المصبنة هي معمل الصابون التقليدي، وأغلبها مباني حجر كبيرة بقلب البلدة القديمة بنابلس.'],
+ [['مرحبا','اهلين','هاي','السلام'],'أهلين! اسأليني أي إشي عن الصابون النابلسي.'],
+ [['شكرا','يسلمو','مشكوره'],'العفو!'],
+ [['انتي','اسمك','عرفي عن حالك'],'أنا ميار، دليلة Soap Prof للصابون النابلسي.']];
+const AR=s=>(s||'').replace(/[ً-ٰٟـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[؟،؛«»]/g,' ').replace(/[^؀-ۿa-z0-9\s]/gi,' ').toLowerCase();
+const STOP=new Set('شو ايش هو هي هم يعني كيف ليش ليه كم وين مين متى امتى ايمتى اللي الي عن على من في بس هل او و ما بدي احكيلي قوليلي صابون نابلسي نابلس بين لما كان كانت بكون هاد هاي هذا هذه انا شي اشي'.split(' '));
+const stem=w=>{w=w.replace(/^(وال|بال|كال|فال|لل)/,'');if(w.length>4)w=w.replace(/^ال/,'');if(w.length>4)w=w.replace(/^[وب]/,'');if(w.length>4)w=w.replace(/(ات|ين|ون|ها|هم)$/,'');if(w.length>3)w=w.replace(/[هي]$/,'');return w};
+const toks=s=>AR(s).split(/\s+/).filter(w=>w&&!STOP.has(w)&&!STOP.has(w.replace(/^ال/,''))).map(stem).filter(w=>w.length>1&&!STOP.has(w));
+const KBI=KB.map(([keys,a])=>({keys:keys.map(toks).filter(x=>x.length),a}));
+const DF={};KBI.forEach(e=>{const seen=new Set();e.keys.flat().forEach(t=>seen.add(t));seen.forEach(t=>DF[t]=(DF[t]||0)+1)});const IDF=t=>1+Math.log(KBI.length/(DF[t]||1))/3;
+function kbFind(q){const qt=toks(q);if(!qt.length)return KB[0][1];let best=null,bs=0;
+ for(const e of KBI){let sc=0;for(const k of e.keys){let w=0,ok=true;for(const kt of k){if(qt.includes(kt))w+=IDF(kt);else if(kt.length>=3&&qt.some(t=>t.includes(kt)))w+=.8*IDF(kt);else{ok=false;break}}if(ok)sc=Math.max(sc,1+w*1.5)+(sc?0.3:0)}
+  if(sc>bs){bs=sc;best=e}}
+ return bs>=2.2?best.a:null}
+
+let hist=[],busy=false,sample=null;
+const chat=$('#chat'),inp=$('#askIn'),btn=$('#askBtn');
+function mini(){const d=document.createElement('span');d.className='mini';d.innerHTML=MS_M();mood(d.querySelector('.ms'),'happy');return d}
+function add(who,text){const m=document.createElement('div');m.className='msg '+who;if(who==='m')m.appendChild(mini());const b=document.createElement('div');b.className='bb';b.textContent=text;m.appendChild(b);chat.appendChild(m);m.scrollIntoView({block:'nearest',behavior:'smooth'});return b}
+const NLK=["wat is,definitie,nabulsi zeep,nabulsi-zeep", "waarom nabulsi,naam", "geschiedenis,hoe oud,ouderdom,begon,sinds wanneer,oorsprong", "wie maakte,vrouwen,thuis", "veertiende,14e", "elizabeth,koningin,engeland", "negentiende,19e,ottomaans,bloei", "hoeveel zeepmakerijen,aantal zeepmakerijen,hoeveel fabrieken,vroeger", "1907,ton,productie", "hoeveel nu,vandaag,tegenwoordig,nog over", "waarom achteruit,achteruitgang,oorzaken,gesloten,verdwenen", "aardbeving,1927,jericho", "2002,inval,intifada", "checkpoint,bezetting,obstakels", "unesco,erfgoed", "ingrediënten,ingredienten,waarvan gemaakt,bestaat uit", "olijfolie,waarom olie", "qilw,barilla,as ", "sheed,kalk", "soda,natriumhydroxide,loog", "bedoeïenen,bedoeienen", "geur,parfum,ruikt", "kleur,wit", "vorm,blokje,kubus,maat", "stappen,fasen,hoe gemaakt,hoe maken,proces", "koken,gekookt,kookt,hoeveel dagen", "ketel,dast,pot,koper", "dukshab,roeren,stok", "brandstof,vuur,jift", "uitspreiden,gieten,frame", "snijden,gesneden,bikar,mes", "stempel,logo,merk", "toren,torens,drogen,droog,stapel", "waarom hol,waarom gaten", "verpakking,verpakken,papier", "arbeiders,beroepen,wie werkt", "export,exporteren,waarheen,markten", "economie,percentage", "families,eigenaren,wie bezat", "tuqan,touqan", "arafat,centrum,museum", "shakaa", "kurd ali,historicus", "bowring", "jeruzalem", "shemen,haifa,concurrentie", "jaffa,ramla,mandaat", "aleppo,verschil,laurier", "castille", "voordelen,huid,gevoelig,gezicht", "haar", "kinderen,baby", "bewaren,opslaan,houdbaar,bederft", "echt,nep,herkennen,vervalst", "hard,waarom droog", "dierlijk,vet,plantaardig,vegan,halal", "verzeping,chemie,reactie,glycerine", "zeepmakerij betekent,wat is een zeepmakerij", "hallo,hoi,hey", "bedankt,dank", "wie ben jij,jouw naam,wie ben je"].map(s=>s.split(',').map(k=>k.trim().toLowerCase()).filter(Boolean));
+function kbFindNL(q){q=' '+q.toLowerCase().replace(/[?!.,;:]/g,' ')+' ';let b=-1,bs=0;NLK.forEach((ks,i)=>{let sc=0;ks.forEach(k=>{if(k.split(' ').every(w=>q.includes(' '+w)))sc=Math.max(sc,1+k.length/6)});if(i===0&&sc)sc-=.5;if(sc>bs){bs=sc;b=i}});return b>=0&&bs>=1?KB[b][1]:null}
+function offline(q){return (window.SF_NL?(kbFindNL(q)||kbFind(q)):kbFind(q))||'ما عندي جواب أكيد على هاد السؤال. جربي تسأليه بطريقة ثانية، أو اسألي عن التاريخ، الطبخ، التنّور، الختم، المكوّنات، المصابن أو اليونسكو.'}
+const av=$('#profAv');av.innerHTML=MS_M();mood(av.querySelector('.ms'),'happy');
+add('m','أهلين! أنا ميار، دليلتك بالـSoap Prof. اسأليني أي إشي عن الصابون النابلسي: من أول ما بينطبخ بالحلّة، لحد ما يوصل إيدك مختوم ومغلّف.');
+const QS=['شو تاريخ الصابون النابلسي؟','كيف بينطبخ الصابون؟','شو هو التنّور؟','شو مكوّنات الصابون؟','ليش الختم على الصابونة؟','كم مصبنة كان بنابلس؟','فوائده للبشرة','كيف بعرف الأصلي؟'];
+$('#chips').innerHTML='';QS.forEach(q=>{const b=document.createElement('button');b.textContent=q;b.onclick=()=>ask(q);$('#chips').appendChild(b)});
+const tips=['الصابون بيضل بالتنّور من ٣ شهور لسنة لحد ما ينشف!','الختم هو هوية كل مصبنة!','من ٢٠٢٤ صناعة الصابون النابلسي على قائمة اليونسكو للتراث غير المادي.','سنة ١٩٠٧ كانت نابلس تنتج أكثر من نص صابون فلسطين.'];let tipN=0;
+av.addEventListener('click',()=>{const m=av.querySelector('.ms');mood(m,'excited');m.classList.remove('poke');void m.getBoundingClientRect();m.classList.add('poke');add('m',tips[tipN++%tips.length]);setTimeout(()=>mood(m,'happy'),1500)});
+(async()=>{try{sample=await window.claude?.use?.('sample')}catch(e){sample=null}})();
+async function ask(q){q=(q||'').trim();if(!q||busy)return;busy=true;btn.disabled=true;inp.value='';add('u',q);const am=av.querySelector('.ms');mood(am,'wow');
+ const b=add('m','');b.classList.add('typing');b.textContent='ميار بتفكّر…';
+ const turns=[...hist,{role:'user',content:q}].slice(-12);if(turns[0].role!=='user')turns.shift();
+ const msgs=turns.map((m,i)=>i===0?{role:'user',content:PROMPT_()+(window.SF_NL?'\n\nBELANGRIJK: antwoord altijd in het Nederlands, in een vriendelijke toon, met dezelfde regels.':'')+'\n\nالسؤال: '+m.content}:m);
+ let answer='';
+ if(sample){try{const r=await sample(msgs,{cache:false,modelTier:'complex',onText:({text})=>{b.textContent=text;b.scrollIntoView({block:'nearest'})}});answer=(r&&r.text)||b.textContent}
+  catch(e){if(e&&e.code==='not_granted')sample=null;answer=e&&e.code==='rate_limited'?'ميار تعبت شوي من كتر الأسئلة، استني دقيقة وارجعي اسألي.':offline(q)}}
+ else answer=offline(q);
+ b.classList.remove('typing');b.textContent=answer;
+ hist.push({role:'user',content:q},{role:'assistant',content:answer});if(hist.length>20)hist=hist.slice(-20);
+ mood(am,'happy');busy=false;btn.disabled=false;inp.focus()}
+btn.addEventListener('click',()=>ask(inp.value));inp.addEventListener('keydown',e=>{if(e.key==='Enter')ask(inp.value)});
+})();
+</script>
+
+<script>(function(){var b=document.getElementById('langBtn');if(!b)return;b.textContent=window.SF_NL?'العربية':'Nederlands';b.setAttribute('dir',window.SF_NL?'rtl':'ltr');b.onclick=function(){window.sfSetLang(window.SF_NL?'ar':'nl')}})();</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+</body>
+</html>

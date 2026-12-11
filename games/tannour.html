@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<script src="../i18n.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>تنّور الصابون</title>
+<meta name="claude:search" content="A 3D stacking game for phones set inside an old soap factory: soap bars hang from a rope above a slowly turning cone-shaped tower, and the player taps to drop each bar into the empty slot in front. Six shrinking rings, 21 stamped ivory soap bars, a stability meter, three tries, dust and sparkle effects, sounds, and a collapse if the stacking gets sloppy. Similar to Tower Bloxx or Stack.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, crafted, a little playful — a heritage workshop you can play in.
+   IDEA: the tannour, the cone of soap bars drying in a Nablus soap factory.
+   PICTURE: the turning tower itself, lit from a high arched window.
+   COLOUR and TYPE: ivory soap, olive-wood, stone sand; gold accent. Reem Kufi titles, Tajawal UI.
+   LAYOUT: full-screen stage, slim HUD on top, cards centred. */
+:root{--ink:#3a2814;--paper:#fbf4e4;--gold:#c8963e;--gold2:#e9c77a;--olive:#5f7a3a;--wood:#7a4f25;--red:#b9502c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#2a1f15;color:var(--ink);font-family:Tajawal,"Segoe UI",Tahoma,Arial,sans-serif}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>(function(){var P=window.parent!==window?window.parent:null;window.__sfEnd=function(){};if(!P)return;var last=0;function ping(){var n=Date.now();if(n-last>3000){last=n;try{P.postMessage({sf:'act',g:'h'},'*')}catch(e){}}}addEventListener('pointerdown',ping,true);addEventListener('keydown',ping,true);
+function rd(){try{return JSON.parse(localStorage.getItem('tannour-sf')||'null')||{s:0,w:0,b:0}}catch(e){return{s:0,w:0,b:0}}}
+function send(t){var p=rd();try{P.postMessage({sf:t,g:'h',st:[p.s],w:p.w,b:p.b},'*')}catch(e){}}
+window.__sfEnd=function(won,stars,score){var p=rd();p.s=Math.max(p.s,stars);if(won)p.w++;p.b=Math.max(p.b,score);try{localStorage.setItem('tannour-sf',JSON.stringify(p))}catch(e){}send('win')};
+addEventListener('load',function(){send('prog')})})();</script>
+</head>
+<body>
+<canvas id="game" aria-label="لعبة تنّور الصابون"></canvas>
+
+<style>
+.hud{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));pointer-events:none;transition:opacity .4s}
+.hud.off{opacity:0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chip{background:rgba(251,244,228,.9);border:1px solid rgba(200,150,62,.45);border-radius:16px;padding:6px 12px;box-shadow:0 4px 14px rgba(40,25,10,.18);display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;white-space:nowrap}
+.score{flex-direction:column;gap:0;padding:4px 18px;line-height:1.1}
+.score b{font-size:22px;font-weight:800;color:var(--wood);font-variant-numeric:tabular-nums}
+.score small{font-size:11px;opacity:.7}
+.dots{display:flex;gap:4px}.dots i{width:8px;height:8px;border-radius:50%;background:rgba(122,79,37,.22)}
+.dots i.on{background:var(--gold)}.dots i.now{background:var(--olive);box-shadow:0 0 0 3px rgba(95,122,58,.25)}
+.lives svg{width:20px;height:15px}.lives svg.lost{opacity:.22}
+.stab{margin:8px auto 0;width:min(230px,70vw);display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;background:rgba(251,244,228,.85);border-radius:99px;padding:5px 12px;white-space:nowrap}
+.bar{flex:1;height:7px;border-radius:99px;background:rgba(90,60,30,.18);overflow:hidden}
+#stabFill{height:100%;width:100%;border-radius:99px;background:var(--olive);transition:width .35s,background .35s}
+.mute{pointer-events:auto;border:0;cursor:pointer;font:inherit}
+#pop{position:fixed;left:50%;top:auto;bottom:calc(9% + env(safe-area-inset-bottom));transform:translate(-50%,0) scale(.5);opacity:0;pointer-events:none;white-space:nowrap;
+ font-family:"Reem Kufi",Tajawal,sans-serif;font-size:clamp(30px,9vw,44px);font-weight:700;color:#fff6df;
+ text-shadow:0 2px 0 #9a6a2a,0 4px 0 #6e4718,0 10px 24px rgba(0,0,0,.35);transition:transform .28s cubic-bezier(.2,1.6,.4,1),opacity .25s}
+#pop.show{transform:translate(-50%,-8px) scale(1);opacity:1}
+#pop.gold{color:#ffe9a8}
+</style>
+<div class="hud off" id="hud">
+  <div class="row">
+    <div class="chip lives" id="lives" aria-label="المحاولات"></div>
+    <div class="chip score"><small>النقاط</small><b id="score">0</b></div>
+    <div class="chip" style="flex-direction:column;gap:3px;padding:6px 10px">
+      <span id="level" style="font-size:12px">الطابق 1 / 6</span><div class="dots" id="dots"></div>
+    </div>
+  </div>
+  <div class="stab"><span>ثبات التنّور</span><div class="bar"><div id="stabFill"></div></div>
+    <button class="mute" id="mute" aria-label="الصوت">🔊</button></div>
+</div>
+<div id="pop"></div>
+<style>
+#bubble{position:fixed;left:0;top:0;max-width:min(230px,62vw);padding:9px 13px;background:#fffaf0;color:var(--ink);border:2px solid #3a2410;
+ border-radius:16px;font:700 15px/1.45 Tajawal,sans-serif;box-shadow:0 6px 16px rgba(40,22,8,.25);pointer-events:none;opacity:0;
+ transition:opacity .2s;will-change:transform;z-index:5}
+#bubble.show{opacity:1}
+#bubble::after{content:"";position:absolute;bottom:-9px;width:14px;height:14px;background:#fffaf0;border-right:2px solid #3a2410;border-bottom:2px solid #3a2410;transform:rotate(45deg)}
+#bubble[data-side=r]::after{left:18px;transform:rotate(45deg)}
+#bubble[data-side=l]::after{right:18px;transform:rotate(45deg)}
+.quote{font-size:14px;line-height:1.5;margin:0 0 12px;font-weight:700;color:#6b4318}
+</style>
+<div id="bubble" dir="rtl"></div>
+
+<style>
+.overlay{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:max(20px,env(safe-area-inset-top)) 18px max(20px,env(safe-area-inset-bottom));
+ background:linear-gradient(180deg,rgba(42,31,21,0) 30%,rgba(42,31,21,.6));transition:opacity .35s}
+.overlay.hidden{opacity:0;pointer-events:none}
+.card{position:relative;background:var(--paper);border-radius:26px;padding:26px 22px 22px;max-width:370px;width:100%;text-align:center;
+ box-shadow:0 24px 60px rgba(20,12,4,.45);border:1px solid rgba(200,150,62,.6)}
+.card::before{content:"";position:absolute;inset:7px;border:1.5px dashed rgba(200,150,62,.45);border-radius:20px;pointer-events:none}
+.seal{width:74px;height:74px;margin:-62px auto 6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8e6,#efdcb0 60%,#d8bd85);
+ box-shadow:0 8px 20px rgba(60,35,10,.35),inset 0 0 0 3px #f8ecd0,inset 0 0 0 5px rgba(160,110,50,.45);display:grid;place-items:center}
+.seal svg{width:46px;height:46px}
+h1{font-family:"Reem Kufi",Tajawal,sans-serif;margin:0 0 4px;font-size:clamp(32px,10vw,42px);line-height:1.1;color:#5a3712;font-weight:700}
+.sub{margin:0 0 12px;font-size:14.5px;line-height:1.6;opacity:.85}
+.how{display:grid;gap:6px;margin:0 0 16px;text-align:start}
+.how div{display:flex;gap:10px;align-items:center;background:rgba(200,150,62,.1);border-radius:12px;padding:6px 10px;font-size:13.5px;line-height:1.4}
+.how span{flex:none;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#fff;display:grid;place-items:center;font-weight:800}
+.btn{border:0;border-radius:16px;background:linear-gradient(180deg,#9b6a2c,#7a4f25);color:#fff8ea;font:800 19px Tajawal,sans-serif;
+ padding:14px 40px;min-height:52px;cursor:pointer;box-shadow:0 5px 0 #5a3812,0 10px 20px rgba(60,35,10,.3)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #5a3812}
+.btn.ghost{background:transparent;color:var(--wood);box-shadow:inset 0 0 0 2px rgba(122,79,37,.5);padding:12px 22px;font-size:16px}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.best{margin-top:12px;font-size:13px;opacity:.7}
+.stars{font-size:34px;letter-spacing:4px;margin:2px 0 4px}
+.stars i{font-style:normal;color:rgba(122,79,37,.2)}.stars i.on{color:var(--gold)}
+.big{font:800 46px Tajawal,sans-serif;color:var(--wood);margin:0;line-height:1.1;font-variant-numeric:tabular-nums}
+.coupon{margin:14px 0 16px;border:2px dashed var(--gold);border-radius:14px;padding:10px;background:#fff9ea}
+.coupon b{display:block;font-size:24px;letter-spacing:3px;color:var(--olive);font-family:monospace,Tajawal}
+.coupon small{font-size:12px;opacity:.7}
+.fact{font-size:13.5px;line-height:1.6;background:rgba(95,122,58,.1);border-radius:12px;padding:8px 10px;margin:10px 0 16px}
+</style>
+<div class="overlay" id="startScreen">
+  <div class="card">
+    <div class="seal" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="none" stroke="#a7783a" stroke-width="2"/><circle cx="24" cy="24" r="15" fill="none" stroke="#a7783a" stroke-width="1.2" stroke-dasharray="2 3"/><path d="M24 12l3 8 8 .5-6 5.5 2 8-7-4.5-7 4.5 2-8-6-5.5 8-.5z" fill="#a7783a"/></svg></div>
+    <h1>تنّور الصابون</h1>
+    <p class="sub">بمصابن نابلس، بينصف الصابون حلقات على شكل مخروط اسمه <b>التنّور</b> لينشف.</p>
+    <div class="how">
+      <div><span>1</span>القطعة معلقة فوق التنّور اللي بيلف</div>
+      <div><span>2</span>اضغطي لما الفراغ المضيء يصير تحتها</div>
+      <div><span>3</span>الرص المايل بيهز التنّور… وممكن ينهار!</div>
+    </div>
+    <button class="btn" id="startBtn">ابدأ اللعب</button>
+    <div class="best" id="bestStart"></div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="endScreen">
+  <div class="card">
+    <div class="seal" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="none" stroke="#a7783a" stroke-width="2"/><path d="M24 12l3 8 8 .5-6 5.5 2 8-7-4.5-7 4.5 2-8-6-5.5 8-.5z" fill="#a7783a"/></svg></div>
+    <h1 id="endTitle"></h1>
+    <div class="stars" id="stars"></div>
+    <p class="big" id="endScore"></p>
+    <p class="sub" id="endText"></p>
+    <p class="quote" id="endQuote"></p>
+    <div class="coupon" id="coupon" hidden><small>هديتك من المصبنة</small><b>TANNOUR10</b><small>خصم 10% · كود تجريبي للعرض</small></div>
+    <div class="fact" id="fact"></div>
+    <div class="btns"><button class="btn" id="againBtn">العب كمان مرة</button><button class="btn ghost" id="shareBtn">انسخ نتيجتي</button></div>
+    <div class="best" id="bestEnd"></div>
+  </div>
+</div>
+
+<script>
+{
+// ================= config =================
+const LEVELS = [6, 5, 4, 3, 2, 1];
+const BAR = { w: 1.0, h: 0.5, d: 0.75 };
+const GAP = 0.15, LEVEL_H = BAR.h + 0.02;
+const PERFECT = 0.15, GOOD = 0.55, MAX_TILT = 0.13, GRAV = 14;
+const FACTS = [
+  'التنّور بينبنى بفراغات بين القطع عشان يمر الهوا وينشف الصابون بالتساوي.',
+  'الصابون النابلسي بينعمل من زيت الزيتون والمي والقطرون (الصودا)، بدون إضافات.',
+  'كل قطعة بتنختم بختم المصبنة قبل ما تنصف بالتنّور.',
+  'الصابون بيضل بالتنّور أسابيع، وأحياناً شهور، لحد ما يجف تماماً.',
+];
+const ringRadius = n => n === 1 ? 0 : Math.max((BAR.w + GAP) / (2 * Math.sin(Math.PI / n)), 0.35 + 0.26 * n);
+const levelY = i => i * LEVEL_H + BAR.h / 2 + PLAT_H;
+const PLAT_H = 0.22, PLAT_R = 2.55;
+
+// ================= math =================
+const I3 = () => [1,0,0,0,1,0,0,0,1];
+const mul = (a, b) => { const r = Array(9); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) r[i*3+j] = a[i*3]*b[j] + a[i*3+1]*b[3+j] + a[i*3+2]*b[6+j]; return r; };
+const tr = m => [m[0],m[3],m[6],m[1],m[4],m[7],m[2],m[5],m[8]];
+const ap = (m, v) => [m[0]*v[0]+m[1]*v[1]+m[2]*v[2], m[3]*v[0]+m[4]*v[1]+m[5]*v[2], m[6]*v[0]+m[7]*v[1]+m[8]*v[2]];
+const rotY = a => { const c = Math.cos(a), s = Math.sin(a); return [c,0,s,0,1,0,-s,0,c]; };
+const rotX = a => { const c = Math.cos(a), s = Math.sin(a); return [1,0,0,0,c,-s,0,s,c]; };
+const rotZ = a => { const c = Math.cos(a), s = Math.sin(a); return [c,-s,0,s,c,0,0,0,1]; };
+const sub = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
+const add = (a, b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]];
+const scl = (a, s) => [a[0]*s, a[1]*s, a[2]*s];
+const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+const cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+const norm = a => scl(a, 1 / (Math.hypot(a[0], a[1], a[2]) || 1));
+const norm2 = v => { const l = Math.hypot(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; };
+const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+const lerp = (a, b, t) => a + (b - a) * t;
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+// ================= canvas & camera =================
+const cv = document.getElementById('game');
+const ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, focal = 600, bg = null;
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  focal = Math.min(W, H * 0.62) * 1.75;
+  bg = buildBackground();
+}
+const cam = { lookY: 1, dist: 9, height: 3, cy: 0.58, pos: [0,0,0], basis: null };
+function updateCamera() {
+  const target = [0, cam.lookY, 0];
+  cam.pos = [0, cam.lookY + cam.height, cam.dist];
+  const f = norm(sub(target, cam.pos)), r = norm(cross(f, [0,1,0])), u = cross(r, f);
+  cam.basis = { f, r, u };
+}
+let shake = 0, shx = 0, shy = 0;
+function project(p) {
+  const v = sub(p, cam.pos), b = cam.basis;
+  const z = dot(v, b.f), k = focal / z;
+  return [W / 2 + dot(v, b.r) * k + shx, H * cam.cy - dot(v, b.u) * k + shy, z];
+}
+const poly = pts => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); };
+
+// ================= background (drawn once per resize) =================
+function noiseCanvas(size, amount) {
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const g = c.getContext('2d'), d = g.createImageData(size, size);
+  for (let i = 0; i < d.data.length; i += 4) { const v = 128 + (Math.random() - 0.5) * amount; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+  g.putImageData(d, 0, 0); return c;
+}
+const GRAIN = noiseCanvas(160, 90);
+function buildBackground() {
+  const c = document.createElement('canvas');
+  c.width = Math.round(W * DPR); c.height = Math.round(H * DPR);
+  const g = c.getContext('2d'); g.scale(DPR, DPR);
+  let seed = 11; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const horizon = H * 0.62;
+  // warm limestone wall
+  const wall = g.createLinearGradient(0, 0, 0, horizon);
+  wall.addColorStop(0, '#5e4630'); wall.addColorStop(0.35, '#a88660'); wall.addColorStop(1, '#c9a77b');
+  g.fillStyle = wall; g.fillRect(0, 0, W, H);
+  // ashlar blocks, each with its own tone and a light top edge
+  const rowH = Math.max(20, H / 32);
+  for (let y = H * 0.1, row = 0; y < horizon; y += rowH, row++) {
+    let x = -r() * rowH * 2;
+    while (x < W) {
+      const w = rowH * (1.7 + r() * 1.5), tone = r();
+      g.fillStyle = `rgba(${tone > .5 ? 255 : 60},${tone > .5 ? 235 : 40},${tone > .5 ? 200 : 20},${0.04 + r() * 0.07})`;
+      g.fillRect(x + 1, y + 1, w - 2, rowH - 2);
+      g.fillStyle = 'rgba(255,240,210,.10)'; g.fillRect(x + 1, y + 1, w - 2, 1.5);
+      g.fillStyle = 'rgba(40,25,10,.22)'; g.fillRect(x, y + rowH - 1.5, w, 1.5); g.fillRect(x, y, 1.2, rowH);
+      x += w;
+    }
+  }
+  // vaulted bays: dark recesses with lit rims and keystones
+  const aw = Math.max(W / 2.6, 140), top = H * 0.14;
+  for (let i = -1; i <= 2; i++) {
+    const cx = W / 2 + i * aw * 1.08, x = cx - aw / 2, bot = horizon;
+    const inner = g.createLinearGradient(0, top, 0, bot);
+    inner.addColorStop(0, 'rgba(40,24,10,.75)'); inner.addColorStop(.5, 'rgba(70,45,22,.55)'); inner.addColorStop(1, 'rgba(90,62,34,.35)');
+    g.fillStyle = inner;
+    g.beginPath(); g.moveTo(x + 10, bot); g.lineTo(x + 10, top + aw / 2); g.arc(cx, top + aw / 2, aw / 2 - 10, Math.PI, 0); g.lineTo(x + aw - 10, bot); g.closePath(); g.fill();
+    // voussoirs around the arch
+    for (let k = 0; k <= 12; k++) {
+      const a = Math.PI + k / 12 * Math.PI, r1 = aw / 2 - 10, r2 = aw / 2 + 6;
+      g.strokeStyle = 'rgba(40,25,10,.35)'; g.lineWidth = 1.2;
+      g.beginPath(); g.moveTo(cx + Math.cos(a) * r1, top + aw / 2 + Math.sin(a) * r1); g.lineTo(cx + Math.cos(a) * r2, top + aw / 2 + Math.sin(a) * r2); g.stroke();
+    }
+    g.strokeStyle = 'rgba(255,236,200,.28)'; g.lineWidth = 3;
+    g.beginPath(); g.arc(cx, top + aw / 2, aw / 2 + 6, Math.PI, 0); g.stroke();
+    g.strokeStyle = 'rgba(30,18,8,.35)'; g.lineWidth = 2;
+    g.beginPath(); g.arc(cx, top + aw / 2, aw / 2 - 10, Math.PI, 0); g.stroke();
+    // a distant drying tannour in some bays
+    if (i !== 0) distantTannour(g, cx + (i < 0 ? aw * 0.1 : -aw * 0.1), bot - 4, aw * 0.42, r);
+  }
+  // high arched window, glowing
+  const wx = W * 0.2, wy = H * 0.05, ww = Math.max(46, W * 0.11), wh = ww * 1.9;
+  const glow = g.createRadialGradient(wx, wy + wh / 2, 4, wx, wy + wh / 2, ww * 2.2);
+  glow.addColorStop(0, 'rgba(255,244,210,.7)'); glow.addColorStop(1, 'rgba(255,244,210,0)');
+  g.fillStyle = glow; g.fillRect(0, 0, W, H * 0.5);
+  g.fillStyle = '#fff6dc';
+  g.beginPath(); g.moveTo(wx - ww / 2, wy + wh); g.lineTo(wx - ww / 2, wy + ww / 2); g.arc(wx, wy + ww / 2, ww / 2, Math.PI, 0); g.lineTo(wx + ww / 2, wy + wh); g.closePath(); g.fill();
+  g.strokeStyle = 'rgba(60,40,20,.75)'; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(wx, wy + 2); g.lineTo(wx, wy + wh); g.moveTo(wx - ww / 2, wy + wh * 0.55); g.lineTo(wx + ww / 2, wy + wh * 0.55); g.stroke();
+  // olive-oil jars (khawabi) along the wall
+  for (const [jx, js] of [[W * 0.06, 1], [W * 0.92, 0.85], [W * 0.82, 0.65]]) jar(g, jx, horizon + 2, Math.max(30, W * 0.085) * js);
+  // light shafts from the window
+  g.save(); g.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 3; i++) {
+    const x0 = wx - ww / 2 + i * ww * 0.35, w = ww * 0.3;
+    const lg = g.createLinearGradient(x0, wy, x0 + W * 0.5, H * 0.9);
+    lg.addColorStop(0, 'rgba(255,236,190,.20)'); lg.addColorStop(1, 'rgba(255,236,190,0)');
+    g.fillStyle = lg;
+    g.beginPath(); g.moveTo(x0, wy + ww / 2); g.lineTo(x0 + w, wy + ww / 2); g.lineTo(x0 + w + W * 0.55, H * 0.95); g.lineTo(x0 + W * 0.45, H * 0.95); g.closePath(); g.fill();
+  }
+  g.restore();
+  // grain + vignette for a painted, photographic feel
+  g.globalAlpha = 0.07; g.globalCompositeOperation = 'overlay';
+  g.fillStyle = g.createPattern(GRAIN, 'repeat'); g.fillRect(0, 0, W, H);
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  const vg = g.createRadialGradient(W * 0.45, H * 0.45, Math.min(W, H) * 0.25, W / 2, H * 0.5, Math.max(W, H) * 0.85);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(25,12,4,.6)');
+  g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  return c;
+}
+function distantTannour(g, cx, base, width, r) {
+  const rows = 7, bw = width / 6.5, bh = bw * 0.45;
+  for (let i = 0; i < rows; i++) {
+    const n = rows - i, y = base - (i + 1) * bh, x0 = cx - n * bw / 2;
+    for (let k = 0; k < n; k++) {
+      g.fillStyle = `rgba(${226 + r() * 14},${212 + r() * 12},${178 + r() * 12},.55)`;
+      g.fillRect(x0 + k * bw + 1, y, bw - 2, bh - 1.5);
+      g.fillStyle = 'rgba(80,55,30,.18)'; g.fillRect(x0 + k * bw + 1, y + bh - 3, bw - 2, 1.5);
+    }
+  }
+}
+function jar(g, x, base, s) {
+  const body = g.createRadialGradient(x - s * 0.18, base - s * 0.75, s * 0.08, x, base - s * 0.55, s * 0.7);
+  body.addColorStop(0, '#c98a52'); body.addColorStop(.6, '#9a5c2e'); body.addColorStop(1, '#5e3418');
+  g.fillStyle = 'rgba(30,15,5,.35)'; g.beginPath(); g.ellipse(x + s * 0.12, base, s * 0.45, s * 0.1, 0, 0, Math.PI * 2); g.fill();
+  g.fillStyle = body;
+  g.beginPath();
+  g.moveTo(x - s * 0.16, base - s * 1.18); g.quadraticCurveTo(x - s * 0.2, base - s * 1.05, x - s * 0.42, base - s * 0.82);
+  g.quadraticCurveTo(x - s * 0.55, base - s * 0.45, x - s * 0.24, base - s * 0.02); g.lineTo(x + s * 0.24, base - s * 0.02);
+  g.quadraticCurveTo(x + s * 0.55, base - s * 0.45, x + s * 0.42, base - s * 0.82); g.quadraticCurveTo(x + s * 0.2, base - s * 1.05, x + s * 0.16, base - s * 1.18);
+  g.closePath(); g.fill();
+  g.fillStyle = '#7a4520'; g.beginPath(); g.ellipse(x, base - s * 1.18, s * 0.19, s * 0.05, 0, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = 'rgba(255,220,170,.25)'; g.lineWidth = 2;
+  g.beginPath(); g.arc(x - s * 0.1, base - s * 0.6, s * 0.3, Math.PI * 1.05, Math.PI * 1.45); g.stroke();
+  g.strokeStyle = 'rgba(60,30,10,.35)'; g.lineWidth = 1.2;
+  g.beginPath(); g.moveTo(x - s * 0.47, base - s * 0.6); g.quadraticCurveTo(x, base - s * 0.52, x + s * 0.47, base - s * 0.6); g.stroke();
+}
+
+// ================= soap bar rendering =================
+const LIGHT = norm([-0.5, 1, 0.6]);
+const SOAP = [246, 233, 200], SOAP_NEW = [250, 240, 214];
+const TINTS = [[247, 235, 204], [243, 229, 193], [240, 230, 202], [246, 238, 214], [238, 226, 190]];
+const WARM = [120, 78, 36];
+const col = (c, l, a = 1) => { const m = Math.max(0, 1 - l) * 0.55; const ch = i => Math.min(255, c[i] * Math.min(l, 1.1) * (1 - m) + WARM[i] * m * 1.6) | 0;
+  return `rgba(${ch(0)},${ch(1)},${ch(2)},${a})`; };
+
+// Bevelled soap bar: 6 main faces, 12 edge chamfers, 8 corner facets (built once, scaled per bar).
+const BEV = 0.07;
+const SOAP_GEO = (() => {
+  const h = [BAR.w / 2, BAR.h / 2, BAR.d / 2];
+  const V = (sg, k) => sg.map((v, i) => i === k ? v * h[i] : v * (h[i] - BEV));
+  const signs = []; for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) signs.push([x, y, z]);
+  const faces = [];
+  const order = (pts, n) => { // sort a convex face's points around its centre
+    const c = scl(pts.reduce((q, p) => add(q, p), [0, 0, 0]), 1 / pts.length);
+    const u = norm(Math.abs(n[1]) < 0.9 ? cross(n, [0, 1, 0]) : cross(n, [1, 0, 0])), v = cross(n, u);
+    return pts.slice().sort((p, q) => Math.atan2(dot(sub(p, c), v), dot(sub(p, c), u)) - Math.atan2(dot(sub(q, c), v), dot(sub(q, c), u)));
+  };
+  for (let k = 0; k < 3; k++) for (const sg of [-1, 1]) {
+    const n = [0, 0, 0]; n[k] = sg;
+    faces.push({ pts: order(signs.filter(q => q[k] === sg).map(q => V(q, k)), n), n, kind: k === 1 && sg === 1 ? 'top' : 'main' });
+  }
+  for (let k = 0; k < 3; k++) for (let j = k + 1; j < 3; j++) for (const sk of [-1, 1]) for (const sj of [-1, 1]) {
+    const n = [0, 0, 0]; n[k] = sk; n[j] = sj; const nn = norm(n);
+    const pts = signs.filter(q => q[k] === sk && q[j] === sj).flatMap(q => [V(q, k), V(q, j)]);
+    faces.push({ pts: order(pts, nn), n: nn, kind: 'bevel' });
+  }
+  for (const q of signs) faces.push({ pts: order([V(q, 0), V(q, 1), V(q, 2)], norm(q)), n: norm(q), kind: 'bevel' });
+  return faces;
+})();
+
+function pushBox(list, center, R, opt) {
+  const pc = project(center);
+  if (pc[2] <= 0.2) return;
+  const g = { z: pc[2], faces: [], opt, center, R, hx: BAR.w / 2, hy: BAR.h / 2, hz: BAR.d / 2 };
+  for (const f of SOAP_GEO) {
+    const wn = ap(R, f.n);
+    const wp = f.pts.map(p => add(center, ap(R, p)));
+    const fc = scl(wp.reduce((q, p) => add(q, p), [0, 0, 0]), 1 / wp.length);
+    if (dot(wn, sub(cam.pos, fc)) <= 0) continue;
+    g.faces.push({ pts: wp.map(project), wn, kind: f.kind, fc });
+  }
+  list.push(g);
+}
+function drawBox(g) {
+  const o = g.opt, c = o.color || SOAP, a = o.alpha ?? 1;
+  ctx.globalAlpha = a;
+  for (const f of g.faces) {
+    const diff = Math.max(0, dot(f.wn, LIGHT)), p = f.pts;
+    poly(p);
+    if (o.ghost) {
+      if (f.kind === 'bevel') continue;
+      ctx.fillStyle = `rgba(255,248,225,${o.glow ? 0.5 : 0.18})`; ctx.fill();
+      ctx.strokeStyle = o.glow ? 'rgba(255,210,110,.95)' : 'rgba(255,255,255,.3)'; ctx.lineWidth = o.glow ? 2 : 1; ctx.stroke(); continue;
+    }
+    if (f.kind === 'bevel') { // chamfers catch the light: soft rounded edge
+      ctx.fillStyle = col(c, 0.86 + 0.32 * diff); ctx.fill(); continue;
+    }
+    const lum = 0.8 + 0.28 * diff;
+    if (f.kind === 'top') {
+      const cx = p.reduce((q, r) => q + r[0], 0) / p.length, cy = p.reduce((q, r) => q + r[1], 0) / p.length;
+      const rad = Math.hypot(p[0][0] - cx, p[0][1] - cy);
+      const gr = ctx.createRadialGradient(cx - rad * 0.3, cy - rad * 0.25, rad * 0.05, cx, cy, rad * 1.1);
+      gr.addColorStop(0, col(c, lum + 0.12)); gr.addColorStop(1, col(c, lum - 0.02));
+      ctx.fillStyle = gr; ctx.fill();
+      drawStamp(g, f, c);
+    } else {
+      const ys = p.map(q => q[1]), top = Math.min(...ys), bot = Math.max(...ys);
+      const gr = ctx.createLinearGradient(0, top, 0, bot);
+      gr.addColorStop(0, col(c, lum)); gr.addColorStop(1, col(c, lum * 0.82));
+      ctx.fillStyle = gr; ctx.fill();
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+function drawStamp(g, f, c) {
+  const P0 = project(f.fc), ax = project(add(f.fc, ap(g.R, [g.hx, 0, 0]))), az = project(add(f.fc, ap(g.R, [0, 0, g.hz])));
+  const ex = [(ax[0] - P0[0]) / 50, (ax[1] - P0[1]) / 50], ez = [(az[0] - P0[0]) / 50, (az[1] - P0[1]) / 50];
+  const px = Math.hypot(ax[0] - P0[0], ax[1] - P0[1]);
+  if (px < 9) return;
+  ctx.save();
+  ctx.setTransform(DPR * ex[0], DPR * ex[1], DPR * ez[0], DPR * ez[1], DPR * P0[0], DPR * P0[1]);
+  // pressed seal: dark groove + light lip, like a real stamp in soft soap
+  const groove = col(c, 0.66, 0.85), lip = 'rgba(255,253,244,.9)';
+  ctx.lineWidth = 2.2;
+  ctx.strokeStyle = lip; ctx.beginPath(); ctx.ellipse(0.8, 0.8, 34, 34, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = groove; ctx.beginPath(); ctx.ellipse(0, 0, 34, 34, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.lineWidth = 1; ctx.setLineDash([2.5, 3]);
+  ctx.beginPath(); ctx.ellipse(0, 0, 28, 28, 0, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+  if (px > 22) {
+    ctx.font = '700 17px "Reem Kufi", Tajawal, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
+    ctx.fillStyle = lip; ctx.fillText('نابلس', 0.8, 1.2);
+    ctx.fillStyle = groove; ctx.fillText('نابلس', 0, 0.4);
+    // little olive sprig under the word
+    ctx.strokeStyle = groove; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(-10, 14); ctx.quadraticCurveTo(0, 10, 10, 14); ctx.stroke();
+    for (const x of [-6, 0, 6]) { ctx.beginPath(); ctx.ellipse(x, 11.5, 2.6, 1.3, -0.5, 0, Math.PI * 2); ctx.stroke(); }
+  } else {
+    ctx.fillStyle = groove; ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+const speckles = () => TINTS[Math.floor(Math.random() * TINTS.length)];
+
+// ================= stage pieces =================
+const TILE = 1.15, TILE_N = 9;
+const TILE_TONE = Array.from({ length: (TILE_N * 2) ** 2 }, () => [rnd(-14, 10), rnd(0, 1)]);
+function drawFloor() {
+  const ring = (r, y = 0, n = 64) => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2; return project([Math.cos(a) * r, y, Math.sin(a) * r]); });
+  // flagstones: a projected grid, each stone a little different
+  let k = 0;
+  for (let i = -TILE_N; i < TILE_N; i++) for (let j = -TILE_N; j < TILE_N; j++, k++) {
+    const x0 = i * TILE + (j % 2 ? TILE / 2 : 0), z0 = j * TILE;
+    const q = [project([x0 + 0.03, 0, z0 + 0.03]), project([x0 + TILE - 0.03, 0, z0 + 0.03]), project([x0 + TILE - 0.03, 0, z0 + TILE - 0.03]), project([x0 + 0.03, 0, z0 + TILE - 0.03])];
+    if (q.some(p => p[2] < 0.5)) continue;
+    const d = Math.hypot(x0 + TILE / 2, z0 + TILE / 2), lit = Math.max(0, 1 - d / 11);
+    const tn = TILE_TONE[k];
+    const base = 120 + lit * 55 + tn[0];
+    poly(q); ctx.fillStyle = `rgb(${base + 14 | 0},${base * 0.92 + 6 | 0},${base * 0.8 | 0})`; ctx.fill();
+    ctx.strokeStyle = 'rgba(60,45,30,.45)'; ctx.lineWidth = 1; ctx.stroke();
+    if (tn[1] > 0.7) { ctx.strokeStyle = 'rgba(70,45,22,.25)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(q[0][0] * 0.6 + q[2][0] * 0.4, q[0][1] * 0.6 + q[2][1] * 0.4); ctx.lineTo(q[1][0] * 0.5 + q[3][0] * 0.5, q[1][1] * 0.5 + q[3][1] * 0.5); ctx.stroke(); }
+  }
+  // soft contact shadow under the platform and tower
+  const c0 = project([0, 0, 0]), rr = Math.abs(project([PLAT_R + 1, 0, 0])[0] - c0[0]);
+  const sh = ctx.createRadialGradient(c0[0], c0[1], rr * 0.4, c0[0], c0[1], rr * 1.15);
+  sh.addColorStop(0, `rgba(30,16,6,${0.45 + instab * 0.1})`); sh.addColorStop(1, 'rgba(30,16,6,0)');
+  poly(ring(PLAT_R + 1.1)); ctx.fillStyle = sh; ctx.fill();
+  // round olive-wood platform
+  const top = ring(PLAT_R, PLAT_H, 64), bot = ring(PLAT_R, 0, 64);
+  ctx.beginPath();
+  for (let i = 0; i <= 32; i++) { const p = top[i % 64]; i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }
+  for (let i = 32; i >= 0; i--) { const p = bot[i % 64]; ctx.lineTo(p[0], p[1]); }
+  ctx.closePath();
+  const sg = ctx.createLinearGradient(bot[48][0], 0, bot[16][0], 0);
+  sg.addColorStop(0, '#4e2f14'); sg.addColorStop(.35, '#8a5a2c'); sg.addColorStop(.6, '#6e4520'); sg.addColorStop(1, '#3e240e');
+  ctx.fillStyle = sg; ctx.fill();
+  poly(top);
+  const tg = ctx.createLinearGradient(top[40][0], top[40][1], top[8][0], top[8][1]);
+  tg.addColorStop(0, '#b07c48'); tg.addColorStop(1, '#8a5a2c');
+  ctx.fillStyle = tg; ctx.fill();
+  ctx.save(); poly(top); ctx.clip();
+  for (let x = -PLAT_R, n = 0; x <= PLAT_R; x += 0.38, n++) {
+    const a = project([x, PLAT_H, -PLAT_R]), b = project([x, PLAT_H, PLAT_R]);
+    ctx.strokeStyle = 'rgba(60,32,12,.45)'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    ctx.strokeStyle = 'rgba(70,40,15,.16)'; ctx.lineWidth = 0.8; // grain
+    for (let s2 = 0.1; s2 < 0.38; s2 += 0.09) { const c = project([x + s2, PLAT_H, -PLAT_R]), d = project([x + s2 + 0.03 * Math.sin(n + s2 * 9), PLAT_H, PLAT_R]);
+      ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.quadraticCurveTo((c[0] + d[0]) / 2 + 2 * Math.sin(n * 3 + s2 * 20), (c[1] + d[1]) / 2, d[0], d[1]); ctx.stroke(); }
+  }
+  ctx.restore();
+  poly(top); ctx.strokeStyle = 'rgba(40,22,8,.6)'; ctx.lineWidth = 1.5; ctx.stroke();
+  // iron band around the platform edge
+  ctx.strokeStyle = 'rgba(40,36,32,.85)'; ctx.lineWidth = 2.5; ctx.beginPath();
+  const band = ring(PLAT_R + 0.01, PLAT_H * 0.45, 64);
+  for (let i = 0; i <= 32; i++) { const p = band[i]; i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }
+  ctx.stroke();
+}
+// overhead beam + pulley the rope hangs from, and drifting dust in the light
+let motes = [];
+function drawBeam(ropeX) {
+  const h = 26;
+  const g = ctx.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, '#2e1b0c'); g.addColorStop(.5, '#5a3616'); g.addColorStop(1, '#3a220e');
+  ctx.fillStyle = g; ctx.fillRect(-10, -4, W + 20, h + 4);
+  ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(-10, h, W + 20, 4);
+  if (ropeX === null) return;
+  // iron bracket and pulley wheel
+  ctx.fillStyle = '#2c2a28'; ctx.fillRect(ropeX - 5, h - 2, 10, 12);
+  const pg = ctx.createRadialGradient(ropeX - 3, h + 14, 1, ropeX, h + 16, 11);
+  pg.addColorStop(0, '#8d8780'); pg.addColorStop(1, '#2f2c29');
+  ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(ropeX, h + 16, 10, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#1d1b19'; ctx.beginPath(); ctx.arc(ropeX, h + 16, 3, 0, Math.PI * 2); ctx.fill();
+}
+function drawMotes(dt) {
+  if (!motes.length) motes = Array.from({ length: 36 }, () => ({ x: rnd(0, 1), y: rnd(0, 1), s: rnd(0.6, 1.8), v: rnd(0.004, 0.015), p: rnd(0, 6) }));
+  for (const m of motes) {
+    m.y -= m.v * dt; m.x += Math.sin(t * 0.5 + m.p) * 0.0006; if (m.y < 0) { m.y = 1; m.x = rnd(0, 1); }
+    const a = 0.25 + 0.25 * Math.sin(t * 1.3 + m.p);
+    ctx.fillStyle = `rgba(255,240,205,${a})`; ctx.beginPath(); ctx.arc(m.x * W, m.y * H * 0.75, m.s, 0, Math.PI * 2); ctx.fill();
+  }
+}
+
+// ================= Abu Saber: an old Nabulsi soap master hanging from the rope =================
+let mood = 'idle', moodUntil = 0;
+function setMood(m, dur = 2.2) { mood = m; moodUntil = t + dur; }
+const KEF_PAT = (() => { // black-and-white keffiyeh weave, tiled
+  const c = document.createElement('canvas'); c.width = c.height = 12;
+  const g = c.getContext('2d');
+  g.fillStyle = '#f3f0e8'; g.fillRect(0, 0, 12, 12);
+  g.strokeStyle = 'rgba(35,35,38,.55)'; g.lineWidth = 1.1;
+  g.beginPath(); g.moveTo(0, 0); g.lineTo(12, 12); g.moveTo(12, 0); g.lineTo(0, 12); g.stroke();
+  g.fillStyle = 'rgba(35,35,38,.35)'; g.fillRect(5, 5, 2, 2);
+  return c;
+})();
+function drawOldMan(holdPos, holding) {
+  const O = project([holdPos[0], holdPos[1] + BAR.h / 2, holdPos[2]]);
+  const e1 = project([holdPos[0] - 0.5, holdPos[1], holdPos[2]]), e2 = project([holdPos[0] + 0.5, holdPos[1], holdPos[2]]);
+  const S = Math.max(0.6, Math.hypot(e2[0] - e1[0], e2[1] - e1[1]) / 82);
+  const m = t < moodUntil ? mood : (instab > 0.65 && state === 'play' ? 'worried' : 'idle');
+  const laugh = m === 'mock' ? Math.abs(Math.sin(t * 16)) : 0;
+  const H1 = [-30, -160];
+  const sway = -Math.cos(t * 1.7) * 0.05 + (m === 'mock' ? Math.sin(t * 16) * 0.015 : 0);
+  // rope from the pulley to his raised fist
+  const DX = 14, DY = 26; // body sits a little closer to the soap it holds
+  const hx1 = O[0] + (H1[0] + DX) * S, hy1 = O[1] + (H1[1] + DY) * S;
+  const ropeTop = 42;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#6b4a24'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(hx1, ropeTop); ctx.lineTo(hx1, hy1 + 6 * S); ctx.stroke();
+  ctx.strokeStyle = 'rgba(40,24,8,.55)'; ctx.lineWidth = 5; ctx.setLineDash([2, 4]);
+  ctx.beginPath(); ctx.moveTo(hx1 - 0.5, ropeTop); ctx.lineTo(hx1 - 0.5, hy1 + 6 * S); ctx.stroke(); ctx.setLineDash([]);
+  // straps down to the soap
+  if (holding) {
+    ctx.strokeStyle = 'rgba(85,52,20,.95)'; ctx.lineWidth = 2.2;
+    const l = project([holdPos[0] - 0.28, holdPos[1] + BAR.h / 2, holdPos[2] + BAR.d * 0.3]), r = project([holdPos[0] + 0.28, holdPos[1] + BAR.h / 2, holdPos[2] + BAR.d * 0.3]);
+    ctx.beginPath(); ctx.moveTo(O[0], O[1] - 8 * S); ctx.lineTo(l[0], l[1]); ctx.moveTo(O[0], O[1] - 8 * S); ctx.lineTo(r[0], r[1]); ctx.stroke();
+  }
+  ctx.save();
+  ctx.translate(hx1, hy1); ctx.rotate(sway); ctx.scale(S, S); ctx.translate(-H1[0], -H1[1] - laugh * 2);
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const path = f => { ctx.beginPath(); f(); };
+  const fillG = (g, f, stroke = 'rgba(40,22,8,.55)', lw = 1.2) => { path(f); ctx.fillStyle = g; ctx.fill(); if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); } };
+  const lin = (x0, y0, x1, y1, stops) => { const g = ctx.createLinearGradient(x0, y0, x1, y1); stops.forEach(([o, c]) => g.addColorStop(o, c)); return g; };
+  const skin = (x, y, r) => { const g = ctx.createRadialGradient(x - r * 0.4, y - r * 0.4, r * 0.1, x, y, r * 1.2); g.addColorStop(0, '#e9b58d'); g.addColorStop(.7, '#c88a62'); g.addColorStop(1, '#a56a46'); return g; };
+
+  // --- feet and sandals, dangling under the thobe
+  for (const [x, ph] of [[-70, 0], [-52, 1.4]]) {
+    const a = Math.sin(t * 2.1 + ph) * 0.22, ax = x + Math.sin(a) * 14, ay = -8 + Math.cos(a) * 14;
+    fillG(skin(ax, ay, 6), () => { ctx.moveTo(x - 4, -12); ctx.lineTo(x + 4, -12); ctx.lineTo(ax + 4, ay); ctx.lineTo(ax - 4, ay); ctx.closePath(); });
+    fillG(lin(ax - 8, ay, ax + 10, ay, [[0, '#4a2a12'], [1, '#7a4a22']]), () => ctx.ellipse(ax + 3, ay + 4, 10, 4.2, 0.15 + a, 0, Math.PI * 2));
+    ctx.strokeStyle = '#3a2008'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(ax - 3, ay + 1); ctx.lineTo(ax + 6, ay + 1); ctx.stroke();
+  }
+  // --- keffiyeh drape behind the shoulders
+  ctx.save();
+  path(() => { ctx.moveTo(-78, -136); ctx.quadraticCurveTo(-92, -104, -94, -74); ctx.lineTo(-74, -80); ctx.lineTo(-60, -98); ctx.lineTo(-44, -96); ctx.quadraticCurveTo(-38, -112, -42, -136); ctx.closePath(); });
+  ctx.fillStyle = ctx.createPattern(KEF_PAT, 'repeat'); ctx.fill();
+  ctx.fillStyle = lin(-94, 0, -40, 0, [[0, 'rgba(0,0,0,.28)'], [.6, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,.18)']]); ctx.fill();
+  ctx.restore();
+  // --- thobe (light) and abaya (dark, gold-trimmed bisht)
+  fillG(lin(-80, 0, -40, 0, [[0, '#a9a69e'], [.45, '#e4e1d8'], [1, '#b8b4aa']]), () => { ctx.moveTo(-68, -98); ctx.lineTo(-52, -98); ctx.lineTo(-46, -12); ctx.lineTo(-76, -12); ctx.closePath(); });
+  const ab = lin(-94, 0, -28, 0, [[0, '#1d140d'], [.3, '#4a3424'], [.55, '#3a2819'], [1, '#160f09']]);
+  fillG(ab, () => { ctx.moveTo(-86, -98); ctx.quadraticCurveTo(-92, -60, -96, -12); ctx.quadraticCurveTo(-84, -8, -72, -12); ctx.lineTo(-67, -98); ctx.closePath(); });
+  fillG(ab, () => { ctx.moveTo(-53, -99); ctx.lineTo(-48, -12); ctx.quadraticCurveTo(-36, -8, -26, -14); ctx.quadraticCurveTo(-32, -60, -40, -100); ctx.closePath(); });
+  ctx.strokeStyle = '#c9a04a'; ctx.lineWidth = 1.8; // gold trim
+  ctx.beginPath(); ctx.moveTo(-67, -98); ctx.lineTo(-72, -12); ctx.moveTo(-53, -99); ctx.lineTo(-48, -12); ctx.stroke();
+  ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 1.2; // cloth folds
+  for (const [x0, x1] of [[-84, -90], [-78, -80], [-44, -36], [-38, -30]]) { ctx.beginPath(); ctx.moveTo(x0, -80); ctx.quadraticCurveTo((x0 + x1) / 2 + 2, -45, x1, -14); ctx.stroke(); }
+  ctx.strokeStyle = 'rgba(255,240,210,.12)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(-80, -86); ctx.quadraticCurveTo(-82, -50, -86, -16); ctx.stroke();
+
+  // --- arms: wide abaya sleeves, bare weathered forearms
+  const limb = (pts, w, style) => { ctx.strokeStyle = style; ctx.lineWidth = w; path(() => pts.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]))); ctx.stroke(); };
+  const fist = (x, y, open) => {
+    fillG(skin(x, y, 7), () => ctx.ellipse(x, y, open ? 6.5 : 6.5, open ? 5 : 6, 0, 0, Math.PI * 2), 'rgba(90,50,25,.6)', 1);
+    ctx.strokeStyle = 'rgba(110,60,30,.6)'; ctx.lineWidth = 0.9;
+    if (!open) for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(x - 5, y + i * 2.6); ctx.lineTo(x + 4, y + i * 2.6); ctx.stroke(); }
+  };
+  // arm 2 (down to the soap), drawn before the head
+  const h2 = holding ? [-DX, -9 - DY] : m === 'mock' ? [4, -62 + laugh * 3] : [-10, -44 + Math.sin(t * 2) * 2];
+  limb([[-50, -94], [-38, -64]], 16, '#2c1e13');
+  limb([[-50, -94], [-38, -64]], 13, lin(-50, -94, -38, -64, [[0, '#4a3424'], [1, '#2a1c11']]));
+  limb([[-39, -62], [h2[0] - 2, h2[1] - 4]], 10, '#a4694a');
+  limb([[-39, -62], [h2[0] - 2, h2[1] - 4]], 8, '#d39a72');
+  fist(h2[0], h2[1], !holding && m !== 'mock');
+  if (!holding && m === 'mock') { limb([[h2[0] + 4, h2[1] - 1], [h2[0] + 13, h2[1] + 5]], 3.4, '#c88a62'); } // pointing finger
+
+  // --- head: face, deep wrinkles, grey beard
+  const fx = -60, fy = -127;
+  fillG(skin(fx, fy, 14), () => ctx.ellipse(fx, fy, 13, 16, 0, 0, Math.PI * 2), 'rgba(90,50,25,.5)', 1);
+  // beard
+  const bg = lin(fx, fy - 6, fx, fy + 26, [[0, '#e9e6df'], [.6, '#c9c5bc'], [1, '#9c978e']]);
+  fillG(bg, () => { ctx.moveTo(fx - 13, fy - 3); ctx.quadraticCurveTo(fx - 15, fy + 16, fx - 4, fy + 25 + laugh * 2); ctx.quadraticCurveTo(fx, fy + 28 + laugh * 2, fx + 4, fy + 25 + laugh * 2); ctx.quadraticCurveTo(fx + 15, fy + 16, fx + 13, fy - 3);
+    ctx.quadraticCurveTo(fx + 8, fy + 6, fx, fy + 6); ctx.quadraticCurveTo(fx - 8, fy + 6, fx - 13, fy - 3); }, 'rgba(110,100,90,.5)', 0.8);
+  ctx.strokeStyle = 'rgba(120,112,102,.55)'; ctx.lineWidth = 0.7;
+  for (let i = -10; i <= 10; i += 2.5) { ctx.beginPath(); ctx.moveTo(fx + i, fy + 6 + Math.abs(i) * 0.2); ctx.quadraticCurveTo(fx + i * 1.1, fy + 16, fx + i * 0.6, fy + 24); ctx.stroke(); }
+  // mouth inside the beard
+  const my = fy + 9;
+  if (m === 'mock' || m === 'happy') {
+    fillG('#3b1810', () => ctx.ellipse(fx, my + 1, 5.5, 2.5 + laugh * 2.5 + (m === 'happy' ? 1 : 0), 0, 0, Math.PI), null);
+    ctx.fillStyle = '#efe9da'; ctx.fillRect(fx - 4, my + 0.5, 8, 1.6);
+  } else if (m === 'shock') fillG('#3b1810', () => ctx.ellipse(fx, my + 2, 3, 4, 0, 0, Math.PI * 2), null);
+  else { ctx.strokeStyle = '#5a2a1a'; ctx.lineWidth = 1.5; ctx.beginPath();
+    if (m === 'idle') ctx.arc(fx, my - 2, 4.5, 0.35, Math.PI - 0.35); else ctx.arc(fx, my + 4, 4.5, Math.PI * 1.2, Math.PI * 1.8); ctx.stroke(); }
+  // moustache
+  fillG(lin(fx, my - 6, fx, my, [[0, '#f2efe8'], [1, '#bdb8ae']]), () => { ctx.moveTo(fx, my - 5); ctx.quadraticCurveTo(fx - 7, my - 7, fx - 9, my + 1); ctx.quadraticCurveTo(fx - 5, my - 2, fx, my - 2);
+    ctx.quadraticCurveTo(fx + 5, my - 2, fx + 9, my + 1); ctx.quadraticCurveTo(fx + 7, my - 7, fx, my - 5); }, 'rgba(120,110,100,.5)', 0.7);
+  // nose
+  fillG(lin(fx - 4, 0, fx + 4, 0, [[0, '#b77852'], [.5, '#d9a07a'], [1, '#a9694a']]), () => { ctx.moveTo(fx - 1, fy - 8); ctx.quadraticCurveTo(fx + 3, fy - 1, fx + 4, fy + 2); ctx.quadraticCurveTo(fx, fy + 5, fx - 4, fy + 2); ctx.quadraticCurveTo(fx - 3, fy - 2, fx - 1, fy - 8); }, 'rgba(110,60,30,.5)', 0.8);
+  // wrinkles
+  ctx.strokeStyle = 'rgba(120,64,34,.55)'; ctx.lineWidth = 0.8;
+  ctx.beginPath(); ctx.moveTo(fx - 6, fy + 1); ctx.quadraticCurveTo(fx - 9, fy + 5, fx - 8, fy + 9); ctx.moveTo(fx + 6, fy + 1); ctx.quadraticCurveTo(fx + 9, fy + 5, fx + 8, fy + 9); ctx.stroke();
+  for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(fx + sd * 10, fy - 6); ctx.lineTo(fx + sd * 13, fy - 7); ctx.moveTo(fx + sd * 10, fy - 4); ctx.lineTo(fx + sd * 13, fy - 3); ctx.stroke(); }
+  // eyes under heavy lids
+  const ey = fy - 6, blink = (t % 4.1) < 0.13;
+  for (const sd of [-1, 1]) {
+    const ex = fx + sd * 5.5;
+    if (blink || m === 'mock') { ctx.strokeStyle = '#3a1e0e'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(ex, ey + (m === 'mock' ? 1 : 0), 2.6, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); continue; }
+    fillG('#f1eadc', () => ctx.ellipse(ex, ey, 3.1, m === 'shock' ? 2.6 : 1.9, 0, 0, Math.PI * 2), null);
+    fillG('#3d2414', () => ctx.arc(ex + (m === 'tease' || m === 'impatient' ? sd * -0.8 + 0.8 : 0), ey, 1.5, 0, Math.PI * 2), null);
+    ctx.strokeStyle = 'rgba(90,45,20,.8)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(ex, ey - 0.4, 3.3, 2.2, 0, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+    ctx.strokeStyle = 'rgba(120,64,34,.4)'; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.arc(ex, ey + 1.5, 3, 0.3, Math.PI - 0.3); ctx.stroke();
+  }
+  // bushy grey eyebrows set by mood
+  const bt = { mock: -0.3, tease: -0.35, impatient: -0.4, worried: 0.45, shock: 0.5, happy: 0.15, idle: 0 }[m] || 0;
+  ctx.strokeStyle = '#d8d4cc'; ctx.lineWidth = 2.8;
+  for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(fx + sd * 2, ey - 4.5 - bt * 3 - (m === 'shock' ? 1.5 : 0)); ctx.quadraticCurveTo(fx + sd * 6, ey - 6.5 - (m === 'shock' ? 1.5 : 0), fx + sd * 10, ey - 4 + bt * 3); ctx.stroke(); }
+  ctx.strokeStyle = 'rgba(140,134,126,.8)'; ctx.lineWidth = 0.8;
+  for (const sd of [-1, 1]) for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(fx + sd * (3 + i * 2), ey - 5 - bt * 2); ctx.lineTo(fx + sd * (4.5 + i * 2), ey - 6.8 + bt); ctx.stroke(); }
+
+  // --- keffiyeh over the head, framing the face
+  ctx.save();
+  path(() => { ctx.moveTo(-77, -126); ctx.quadraticCurveTo(-80, -152, -60, -153); ctx.quadraticCurveTo(-40, -152, -43, -126);
+    ctx.quadraticCurveTo(-46, -140, -60, -141); ctx.quadraticCurveTo(-74, -140, -77, -126); });
+  ctx.fillStyle = ctx.createPattern(KEF_PAT, 'repeat'); ctx.fill();
+  ctx.fillStyle = lin(-80, -153, -40, -126, [[0, 'rgba(255,255,255,.1)'], [1, 'rgba(0,0,0,.25)']]); ctx.fill();
+  ctx.strokeStyle = 'rgba(40,30,20,.45)'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.restore();
+  // side flaps of the keffiyeh hanging past the cheeks
+  for (const sd of [-1, 1]) {
+    ctx.save();
+    path(() => { ctx.moveTo(-60 + sd * 17, -128); ctx.quadraticCurveTo(-60 + sd * 20, -110, -60 + sd * 19, -92); ctx.lineTo(-60 + sd * 13, -96); ctx.quadraticCurveTo(-60 + sd * 15, -112, -60 + sd * 13, -127); ctx.closePath(); });
+    ctx.fillStyle = ctx.createPattern(KEF_PAT, 'repeat'); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fill(); ctx.strokeStyle = 'rgba(40,30,20,.4)'; ctx.lineWidth = 0.9; ctx.stroke();
+    ctx.restore();
+  }
+  // black iqal: two cords around the crown
+  ctx.strokeStyle = '#141414'; ctx.lineWidth = 3.4;
+  for (const dy of [0, -3.6]) { ctx.beginPath(); ctx.ellipse(-60, -146 + dy, 17.5, 4.2, 0, 0, Math.PI * 2); ctx.stroke(); }
+  ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.ellipse(-60, -147.5, 16, 3.4, 0, Math.PI * 1.1, Math.PI * 1.6); ctx.stroke();
+
+  // --- arm 1 up to the rope, fist wrapped around it
+  limb([[-46, -98], [-38, -126]], 15, '#2c1e13');
+  limb([[-46, -98], [-38, -126]], 12, lin(-46, -98, -38, -126, [[0, '#3a2819'], [1, '#4f3826']]));
+  limb([[-38, -126], [-31, -154]], 10, '#a4694a');
+  limb([[-38, -126], [-31, -154]], 8, '#d39a72');
+  fist(-30, -158, false);
+  ctx.restore();
+  return [O[0] - 26 * S, O[1] - 142 * S - laugh * 2, S];
+}
+
+// ================= speech bubble =================
+const LINES = {
+  menu: ['أهلين أهلين! أنا أبو صابر، معلّم المصبنة', 'صرلي ستين سنة بصفّ تنانير… إنت قدّها؟', 'زمان كنا نصفّ ألف قطعة باليوم، إنت قدّ 21؟'],
+  start: ['يلا يا معلّم، ورجيني شطارتك!', 'ركّز منيح، الصابون مش لعبة!', 'بس أفلت القطعة، اضغط إنت بالوقت المزبوط'],
+  perfect: ['يا سلام! هيك الشغل!', 'إيدك خفيفة، الله يسلّمها', 'مزبوطة مية بالمية!', 'برافو عليك!'],
+  combo: ['شكلك ابن كار!', 'ولا أحسن معلّم بنابلس!', 'يا عيني على هالرصّ!'],
+  good: ['مايلة شوي… بس ماشي الحال', 'شو هالعوجة؟ هاد تنّور مش برج بيزا!', 'ستي الله يرحمها كانت تصفّ أحسن منك', 'إيدك بترجف ولا شو؟', 'ماشي… بس لا تعيدها'],
+  miss: ['هههه وين رميتها؟!', 'هاي صابونة مش طابة يا حبيبي!', 'ضيّعتلي قطعة، حقها من جيبتك!', 'شو مالك؟ نايم؟', 'والله البسّة بتصفّ أحسن منك'],
+  danger: ['التنّور بيرجف! ركّز الله يرضى عليك!', 'على مهلك… رح يوقع!', 'لا تخليني أزعل منك'],
+  collapse: ['خربتها! ستين سنة ما شفت هيك!', 'يا ويلي يا ويلي… التنّور كله عالأرض!', 'روح جيب مكنسة يا معلّم'],
+  win: ['والله إنك معلّم! بتشتغل عندي؟', 'تنّور ولا أحلى، رفعت راسي!', 'هاد اللي بسمّوه شغل نابلسي أصلي!'],
+  idle: ['يلا! إيدي تعبت وأنا ماسكها!', 'شو بتستنى؟ العيد؟', 'نزّلها بقا، الصابون بدّه ينشف!'],
+  level: ['', 'طلعنا طابق! كل ما نطلع بيصير أصعب', 'نص الطريق… لا تفرح كتير', 'التنّور صار عالي، انتبه', 'قرّبنا! بس هون الكل بيغلط', 'آخر قطعة! إذا خربتها بزعل منك'],
+};
+const pick = a => a[Math.floor(Math.random() * a.length)];
+let lastLine = '', bubbleUntil = 0, idleAt = 0;
+function say(key, md, dur = 2.4) {
+  let text = Array.isArray(LINES[key]) && key !== 'level' ? pick(LINES[key]) : key;
+  if (Array.isArray(LINES[key]) && LINES[key].length > 1) for (let i = 0; i < 4 && text === lastLine; i++) text = pick(LINES[key]);
+  lastLine = text;
+  const el = $('bubble'); el.textContent = text; el.classList.add('show');
+  bubbleUntil = t + dur; if (md) setMood(md, dur);
+}
+function placeBubble(head) {
+  const el = $('bubble');
+  if (t > bubbleUntil) el.classList.remove('show');
+  if (!head) return;
+  const bw = el.offsetWidth || 200, bh = el.offsetHeight || 50;
+  let x = head[0] + 10, side = 'r';
+  if (x + bw > W - 8) { x = head[0] - bw - 70 * head[2]; side = 'l'; }
+  x = Math.max(8, Math.min(W - bw - 8, x));
+  const y = Math.max(96, head[1] - bh + 10);
+  el.style.transform = `translate(${x}px, ${y}px)`;
+  el.dataset.side = side;
+}
+
+// ================= particles (screen space) =================
+let parts = [];
+function burst(world, kind, n) {
+  const p = project(world);
+  for (let i = 0; i < n; i++) {
+    const a = rnd(0, Math.PI * 2), s = kind === 'spark' ? rnd(90, 260) : kind === 'confetti' ? rnd(120, 420) : rnd(30, 110);
+    parts.push({ x: p[0], y: p[1], vx: Math.cos(a) * s, vy: Math.sin(a) * s * (kind === 'dust' ? 0.35 : 1) - (kind === 'confetti' ? 260 : 0),
+      life: kind === 'confetti' ? rnd(1.6, 2.6) : rnd(0.5, 0.9), t: 0, kind, r: kind === 'dust' ? rnd(5, 12) : rnd(2, 4),
+      hue: ['#c8963e', '#f3e6c4', '#5f7a3a', '#e9c77a', '#b9502c'][i % 5], rot: rnd(0, 6) });
+  }
+}
+let floats = [];
+function floatText(world, text, gold) { const p = project(world); floats.push({ x: p[0], y: p[1], text, gold, t: 0 }); }
+function drawParticles(dt) {
+  for (const q of parts) {
+    q.t += dt; q.x += q.vx * dt; q.y += q.vy * dt;
+    if (q.kind === 'confetti') { q.vy += 420 * dt; q.vx *= 0.99; q.rot += dt * 8; } else { q.vx *= 0.92; q.vy *= 0.92; if (q.kind === 'dust') q.vy -= 10 * dt; }
+    const k = 1 - q.t / q.life;
+    if (q.kind === 'dust') { ctx.fillStyle = `rgba(236,220,186,${0.5 * k})`; ctx.beginPath(); ctx.arc(q.x, q.y, q.r * (1.6 - k * 0.6), 0, 7); ctx.fill(); }
+    else if (q.kind === 'spark') { ctx.strokeStyle = `rgba(255,226,140,${k})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(q.x - q.vx * 0.04, q.y - q.vy * 0.04); ctx.stroke(); }
+    else { ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.rot); ctx.fillStyle = q.hue; ctx.globalAlpha = Math.min(1, k * 2); ctx.fillRect(-4, -2.5, 8, 5); ctx.restore(); }
+  }
+  parts = parts.filter(q => q.t < q.life);
+  ctx.textAlign = 'center'; ctx.direction = 'ltr';
+  for (const f of floats) {
+    f.t += dt; const k = 1 - f.t / 0.9;
+    ctx.globalAlpha = Math.max(0, k); ctx.font = '800 20px Tajawal, sans-serif';
+    ctx.fillStyle = f.gold ? '#ffe39a' : '#fff6df'; ctx.strokeStyle = 'rgba(90,55,20,.8)'; ctx.lineWidth = 4;
+    const y = f.y - 30 - f.t * 50;
+    ctx.strokeText(f.text, f.x, y); ctx.fillText(f.text, f.x, y);
+  }
+  ctx.globalAlpha = 1;
+  floats = floats.filter(f => f.t < 0.9);
+}
+
+// ================= sound (synthesised, no files) =================
+let ac = null, muted = false;
+try { muted = localStorage.getItem('tannour-muted') === '1'; } catch (e) {}
+function audio() { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (ac && ac.state === 'suspended') ac.resume(); }
+function tone(freq, dur, type = 'sine', vol = 0.2, when = 0, slide = 0) {
+  if (!ac || muted) return;
+  const t0 = ac.currentTime + when, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t0); if (slide) o.frequency.exponentialRampToValueAtTime(freq * slide, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+}
+function noise(dur, vol = 0.3) {
+  if (!ac || muted) return;
+  const b = ac.createBuffer(1, ac.sampleRate * dur, ac.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 2;
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  f.type = 'lowpass'; f.frequency.value = 600; g.gain.value = vol;
+  s.buffer = b; s.connect(f).connect(g).connect(ac.destination); s.start();
+}
+const sfx = {
+  drop: () => tone(520, 0.12, 'triangle', 0.08, 0, 0.6),
+  thock: () => { tone(160, 0.12, 'sine', 0.35, 0, 0.5); noise(0.06, 0.15); },
+  perfect: n => { sfx.thock(); [0, 4, 7].forEach((s, i) => tone(660 * 2 ** ((s + Math.min(n, 8)) / 12), 0.25, 'sine', 0.09, 0.05 + i * 0.06)); },
+  miss: () => { tone(220, 0.35, 'sawtooth', 0.06, 0, 0.4); noise(0.25, 0.2); },
+  collapse: () => { noise(1.2, 0.5); tone(90, 0.9, 'sine', 0.3, 0, 0.5); },
+  win: () => [0, 4, 7, 12, 16].forEach((s, i) => tone(523 * 2 ** (s / 12), 0.4, 'triangle', 0.1, i * 0.11)),
+};
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+
+// ================= game state =================
+let state = 'menu';
+let level, placed, slots, towerAngle, tilt, wob, lives, score, combo, perfects, t, instab;
+let hanging, falling, debris, nextIn;
+let best = 0; try { best = +localStorage.getItem('tannour-best') || 0; } catch (e) {}
+
+function buildSlots(li) {
+  const n = LEVELS[li], r = ringRadius(n), off = (li % 2) * Math.PI / n;
+  return Array.from({ length: n }, (_, k) => ({ a: off + k * 2 * Math.PI / n, r, filled: false }));
+}
+function reset(demo) {
+  level = 0; placed = []; slots = buildSlots(0); towerAngle = 0.4;
+  tilt = { x: 0, z: 0 }; instab = 0; wob = { amp: 0, dir: [1, 0], t: 0 };
+  lives = 3; score = 0; combo = 0; perfects = 0; t = 0; falling = null; debris = []; nextIn = 0; parts = []; floats = [];
+  if (demo) { // a finished tannour for the title screen
+    LEVELS.forEach((n, li) => buildSlots(li).forEach(s => placed.push({ local: slotLocal(s, li), yaw: s.a, li, spk: speckles() })));
+    hanging = null; cam.lookY = 1.7; cam.dist = 13.5; cam.height = 4.2; cam.cy = 0.25;
+  } else { spawn(); }
+  hud();
+}
+const spinSpeed = () => 0.55 + level * 0.17;
+const swayAmp = () => LEVELS[level] === 1 ? 0.75 : 0.18;
+function spawn() { hanging = { y: levelY(level) + 2.6, born: t }; }
+function towerMatrix(withWobble = true) {
+  const tl = Math.hypot(tilt.x, tilt.z) || 1;
+  let tx = tilt.x / tl * instab * MAX_TILT, tz = tilt.z / tl * instab * MAX_TILT;
+  if (withWobble && wob.amp > 0.0005) { const s = wob.amp * Math.sin(wob.t * 13); tx += wob.dir[1] * s; tz -= wob.dir[0] * s; }
+  return mul(rotY(towerAngle), mul(rotX(tx), rotZ(tz)));
+}
+function slotLocal(s, li) { return [s.r * Math.sin(s.a), levelY(li), s.r * Math.cos(s.a)]; }
+const dropX = () => swayAmp() * Math.sin(t * 1.7);
+
+function onTap() {
+  if (state !== 'play' || !hanging || falling || t - hanging.born < 0.15) return;
+  falling = { p: [dropX(), hanging.y, ringRadius(LEVELS[level])], vy: 0 };
+  hanging = null; sfx.drop();
+}
+function land() {
+  const M = towerMatrix(false), Mi = tr(M), P = falling.p;
+  let bestS = null, bestE = 1e9;
+  for (const s of slots) { if (s.filled) continue; const S = ap(M, slotLocal(s, level));
+    const e = Math.hypot(P[0] - S[0], P[2] - S[2]); if (e < bestE) { bestE = e; bestS = { s, S }; } }
+  if (!bestS || bestE > GOOD) { miss(); return; }
+  const { s, S } = bestS; s.filled = true;
+  const exact = slotLocal(s, level); let local = exact, yaw = s.a;
+  const foot = [S[0], S[1] - BAR.h / 2, S[2]];
+  if (bestE < PERFECT) {
+    combo++; perfects++;
+    const pts = 100 * combo; score += pts;
+    pop(combo > 1 ? `ممتاز ×${combo}` : 'ممتاز!', true);
+    floatText(S, '+' + pts, true); burst(S, 'spark', 14); burst(foot, 'dust', 6);
+    instab = Math.max(0, instab - 0.06); wob = { amp: 0.012, dir: [1, 0], t: 0 };
+    sfx.perfect(combo); buzz(15);
+    if (combo >= 3 && combo % 2 === 1) say('combo', 'happy'); else if (Math.random() < 0.55) say('perfect', 'happy');
+  } else {
+    combo = 0; score += 40; pop('حلو!');
+    floatText(S, '+40'); burst(foot, 'dust', 10);
+    const actual = ap(Mi, [P[0], S[1], P[2]]);
+    local = add(exact, scl(sub(actual, exact), 0.55)); local[1] = exact[1];
+    yaw = s.a + wrap(-towerAngle - s.a) * 0.5;
+    const errL = ap(rotY(-towerAngle), sub(P, S)), k = 1 / (Math.hypot(errL[0], errL[2]) || 1);
+    tilt.z = tilt.z * 0.6 - errL[0] * k; tilt.x = tilt.x * 0.6 + errL[2] * k;
+    instab += 0.08 + (bestE - PERFECT) * 0.5;
+    wob = { amp: 0.02 + bestE * 0.07, dir: norm2([errL[0], errL[2]]), t: 0 };
+    shake = 4; sfx.thock(); buzz(30);
+    if (instab > 0.6) say('danger', 'worried'); else say('good', 'tease');
+  }
+  placed.push({ local, yaw, li: level, spk: speckles(), born: t });
+  falling = null;
+  if (instab >= 1) { hud(); collapse(); return; }
+  if (slots.every(q => q.filled)) {
+    if (level === LEVELS.length - 1) { win(); return; }
+    level++; slots = buildSlots(level);
+    setTimeout(() => { if (state === 'play') { pop(`الطابق ${level + 1}`); say(LINES.level[level], 'happy', 2.6); } }, 500);
+  }
+  nextIn = 0.45; hud();
+}
+function miss() {
+  combo = 0; lives--; shake = 7;
+  pop(lives > 0 ? 'وقعت!' : 'خلصت المحاولات');
+  const p = falling.p;
+  debris.push({ p: [...p], v: [p[0] * 1.5 + rnd(-.5, .5), -2, 1.2], R: I3(), w: [rnd(-2, 2), 0, rnd(-2, 2)], life: 2.2, spk: speckles() });
+  falling = null; sfx.miss(); buzz([40, 40, 40]); hud();
+  say('miss', 'mock', 2.6);
+  if (lives <= 0) { setTimeout(collapse, 550); return; }
+  nextIn = 0.6;
+}
+function collapse() {
+  if (state !== 'play') return;
+  state = 'fall';
+  const M = towerMatrix();
+  for (const b of placed) {
+    const p = ap(M, b.local), out = norm([p[0] + rnd(-.15, .15), 0, p[2] + rnd(-.15, .15)]);
+    debris.push({ p, v: [out[0] * rnd(2, 4), rnd(1, 3), out[2] * rnd(2, 4)], R: mul(M, rotY(b.yaw)), w: [rnd(-3, 3), rnd(-1, 1), rnd(-3, 3)], life: 99, spk: b.spk });
+  }
+  burst([0, levelY(Math.max(0, level - 1)), 0], 'dust', 30);
+  placed = []; hanging = null; falling = null; shake = 14;
+  pop('انهار التنّور!'); sfx.collapse(); buzz(200);
+  say('collapse', 'shock', 3);
+  setTimeout(() => end(false), 1800);
+}
+function win() {
+  state = 'win'; score += 500; hud();
+  pop('تنّور كامل!', true); sfx.win(); buzz([30, 60, 30]);
+  say('win', 'happy', 3);
+  burst([0, levelY(5) + 0.5, 0], 'confetti', 90); burst([0, levelY(5), 0], 'spark', 30);
+  setTimeout(() => burst([0, levelY(3), 0], 'confetti', 60), 500);
+  setTimeout(() => end(true), 2600);
+}
+function end(won) {
+  state = 'over'; $('bubble').classList.remove('show');
+  const isBest = score > best; if (isBest) { best = score; try { localStorage.setItem('tannour-best', best); } catch (e) {} }
+  const starsN = won ? (lives === 3 && perfects >= 15 ? 3 : 2) : (level >= 3 ? 1 : 0);
+  $('endTitle').textContent = won ? 'بنيتي تنّور صابون!' : 'انهار التنّور';
+  $('stars').innerHTML = [1, 2, 3].map(i => `<i class="${i <= starsN ? 'on' : ''}">★</i>`).join('');
+  $('endScore').textContent = score;
+  $('endText').textContent = won
+    ? `رصّيتي 21 قطعة، منها ${perfects} رصّة ممتازة. هيك بيرصّوه معلمين المصبنة!`
+    : `وصلتي للطابق ${level + 1} من 6. الرص الدقيق بيخلّي التنّور ثابت، جرّبي كمان مرة.`;
+  $('coupon').hidden = true; window.__sfEnd(won, starsN, score);
+  $('endQuote').textContent = `أبو صابر: «${lastLine}»`;
+  $('fact').textContent = '💡 ' + FACTS[Math.floor(Math.random() * FACTS.length)];
+  $('bestEnd').textContent = isBest && score > 0 ? 'رقم قياسي جديد! 🎉' : `أعلى نتيجة: ${best}`;
+  $('endScreen').classList.remove('hidden'); $('hud').classList.add('off');
+}
+
+// ================= HUD =================
+const $ = id => document.getElementById(id);
+const SOAP_SVG = '<svg viewBox="0 0 20 15"><path d="M2 5l8-4 8 4-8 4z" fill="#f4e6c4" stroke="#a7783a"/><path d="M2 5v5l8 4V9z" fill="#e2cfa3" stroke="#a7783a"/><path d="M18 5v5l-8 4V9z" fill="#d2bc8c" stroke="#a7783a"/></svg>';
+let popTimer;
+function pop(text, gold) {
+  const el = $('pop'); el.textContent = text; el.classList.toggle('gold', !!gold);
+  el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+  clearTimeout(popTimer); popTimer = setTimeout(() => el.classList.remove('show'), 800);
+}
+function hud() {
+  $('level').textContent = `الطابق ${Math.min(level + 1, 6)} / 6`;
+  $('dots').innerHTML = LEVELS.map((_, i) => `<i class="${i < level ? 'on' : i === level ? 'now' : ''}"></i>`).join('');
+  $('score').textContent = score;
+  $('lives').innerHTML = [0, 1, 2].map(i => SOAP_SVG.replace('<svg', `<svg class="${i < lives ? '' : 'lost'}"`)).join('');
+  const st = Math.max(0, 1 - instab), fill = $('stabFill');
+  fill.style.width = (st * 100) + '%';
+  fill.style.background = st > 0.6 ? '#5f7a3a' : st > 0.3 ? '#d4a03a' : '#b9502c';
+  $('mute').textContent = muted ? '🔇' : '🔊';
+}
+
+// ================= update / draw =================
+function update(dt) {
+  t += dt;
+  const spin = state === 'menu' ? 0.35 : state === 'win' ? 1.6 : state === 'play' ? spinSpeed() : 0;
+  towerAngle += spin * dt;
+  wob.t += dt; wob.amp *= Math.exp(-2.8 * dt);
+  if (state === 'menu' && t > bubbleUntil + 1.4) say('menu', 'happy', 3.2);
+  if (state === 'play' && hanging && t - hanging.born > 4.5 && t > bubbleUntil + 2.5) say('idle', 'impatient');
+  if (state === 'play') {
+    if (!hanging && !falling) { nextIn -= dt; if (nextIn <= 0) spawn(); }
+    if (falling) { falling.vy += GRAV * dt; falling.p[1] -= falling.vy * dt;
+      if (falling.p[1] <= levelY(level)) { falling.p[1] = levelY(level); land(); } }
+  }
+  for (const d of debris) {
+    d.v[1] -= GRAV * dt; d.p = add(d.p, scl(d.v, dt));
+    d.R = mul(d.R, mul(rotX(d.w[0] * dt), mul(rotY(d.w[1] * dt), rotZ(d.w[2] * dt))));
+    const floorY = Math.hypot(d.p[0], d.p[2]) < PLAT_R ? PLAT_H : 0;
+    if (d.p[1] < floorY + BAR.h / 2) { d.p[1] = floorY + BAR.h / 2; d.v[1] *= -0.25; d.v[0] *= 0.6; d.v[2] *= 0.6; d.w = scl(d.w, 0.6); }
+    d.life -= dt;
+  }
+  debris = debris.filter(d => d.life > 0);
+  // camera
+  let ly, dist, hgt;
+  let cy = 0.58;
+  if (state === 'menu') { ly = 1.7; dist = 13.5; hgt = 4.2; cy = 0.25; }
+  else if (state === 'over') { ly = 1.8; dist = 12.5; hgt = 3.4; cy = 0.3; }
+  else if (state === 'win') { ly = 1.8; dist = 11.5; hgt = 3.4; }
+  else { ly = levelY(Math.min(level, 5)) + 0.4; dist = 9; hgt = 3; }
+  const k = Math.min(1, dt * 2.5);
+  cam.lookY = lerp(cam.lookY, ly, k); cam.dist = lerp(cam.dist, dist, k); cam.height = lerp(cam.height, hgt, k); cam.cy = lerp(cam.cy, cy, k);
+  shake *= Math.exp(-8 * dt); shx = rnd(-1, 1) * shake; shy = rnd(-1, 1) * shake;
+}
+function draw(dt) {
+  updateCamera();
+  ctx.drawImage(bg, 0, 0, W, H);
+  drawFloor();
+  const list = [], M = towerMatrix();
+  for (const b of placed) {
+    const pop = b.born !== undefined ? Math.min(1, (t - b.born) / 0.12) : 1;
+    pushBox(list, add(ap(M, b.local), [0, (1 - pop) * 0.12, 0]), mul(M, rotY(b.yaw)), { color: b.spk });
+  }
+  const hold = state === 'menu' ? [2.25 + Math.sin(t * 0.9) * 0.12, levelY(3) + 0.2, 0.6] : [dropX(), levelY(Math.min(level, 5)) + 2.6, ringRadius(LEVELS[Math.min(level, 5)])];
+  let barPos = null;
+  if (hanging) barPos = [dropX(), hanging.y, ringRadius(LEVELS[level])];
+  if (falling) barPos = falling.p;
+  if (state === 'play') {
+    // empty slots; the one nearest the drop point glows
+    let near = null, nd = 1e9;
+    for (const s of slots) if (!s.filled) { const S = ap(M, slotLocal(s, level)); const d = barPos ? Math.hypot(S[0] - barPos[0], S[2] - barPos[2]) : 9;
+      if (d < nd) { nd = d; near = s; } }
+    for (const s of slots) if (!s.filled)
+      pushBox(list, ap(M, slotLocal(s, level)), mul(M, rotY(s.a)), { ghost: true, glow: s === near && nd < PERFECT * 1.6, alpha: 1 });
+  }
+  for (const d of debris) pushBox(list, d.p, d.R, { alpha: Math.min(1, d.life), color: d.spk });
+  if (falling) pushBox(list, barPos, I3(), { color: SOAP_NEW });
+  list.sort((a, b) => b.z - a.z);
+  for (const g of list) drawBox(g);
+  const ropeX = project([hold[0], hold[1] + BAR.h / 2, hold[2]])[0] + (-16) * Math.max(0.6, Math.hypot(project([hold[0] + 0.5, hold[1], hold[2]])[0] - project([hold[0] - 0.5, hold[1], hold[2]])[0], 0) / 82);
+  drawBeam(state === 'over' ? null : ropeX);
+  drawMotes(dt);
+  const head = state === 'over' ? null : drawOldMan(hold, !!hanging);
+  if (hanging && barPos) { const l2 = []; pushBox(l2, barPos, I3(), { color: SOAP_NEW }); l2.forEach(drawBox); }
+  placeBubble(head);
+  drawParticles(dt);
+}
+
+let last = performance.now(), running = true;
+function frame(now) {
+  const dt = Math.min(0.033, (now - last) / 1000); last = now;
+  if (running) { update(dt); draw(dt); }
+  requestAnimationFrame(frame);
+}
+
+// ================= input & screens =================
+cv.addEventListener('pointerdown', e => { e.preventDefault(); onTap(); });
+window.addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); if (state === 'play') onTap(); } });
+function start() {
+  audio();
+  $('startScreen').classList.add('hidden'); $('endScreen').classList.add('hidden'); $('hud').classList.remove('off');
+  reset(false); state = 'play';
+  setTimeout(() => say('start', 'happy', 2.8), 300);
+}
+$('startBtn').onclick = start;
+$('againBtn').onclick = start;
+$('mute').onclick = e => { e.stopPropagation(); muted = !muted; try { localStorage.setItem('tannour-muted', muted ? '1' : '0'); } catch (er) {} audio(); hud(); };
+$('shareBtn').onclick = async () => {
+  const txt = `بنيت ${placed.length ? 'تنّور صابون كامل' : 'تنّور صابون'} وجبت ${score} نقطة 🧼 جرّب تبني تنّورك!`;
+  try { await navigator.clipboard.writeText(txt); $('shareBtn').textContent = 'انسخت ✓'; }
+  catch (e) { $('shareBtn').textContent = 'ما زبط النسخ'; }
+  setTimeout(() => $('shareBtn').textContent = 'انسخ نتيجتي', 1600);
+};
+$('bestStart').textContent = best ? `أعلى نتيجة إلك: ${best}` : '6 طوابق · 21 قطعة · 3 محاولات';
+window.addEventListener('resize', resize);
+resize();
+reset(true); state = 'menu';
+requestAnimationFrame(frame);
+window.__game = { get state() { return state; }, get level() { return level; }, get score() { return score; }, tap: onTap, start,
+  get lives() { return lives; }, get placed() { return placed.length; }, get tilt() { return instab; } };
+}
+</script>
+</body>
+</html>
