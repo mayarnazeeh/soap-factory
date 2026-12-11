@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="light" style="color-scheme:only light">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="darkreader-lock">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#ff7a6b">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -62,7 +64,8 @@ button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 .logo{width:52px;height:52px;flex:none;filter:drop-shadow(0 6px 10px rgba(255,122,107,.3))}
 .top h1{font-size:38px;letter-spacing:.5px;background:linear-gradient(90deg,var(--coral),var(--honey) 60%,var(--mint));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.06))}
 .top p{margin:0;font-size:13px;color:var(--soft);font-weight:700}
-.langb{border:0;cursor:pointer;font:800 13px Tajawal,sans-serif;white-space:nowrap;color:var(--ink,#2e2a24);min-height:40px;padding:6px 12px}
+@media(max-width:420px){.top{gap:8px;padding-inline:12px}.top h1{font-size:clamp(24px,8vw,32px);line-height:1.05}.top p{font-size:12px}.top .chip{padding:6px 10px;font-size:17px}.logo{width:44px;height:44px}}
+.langb{margin-inline-start:0;flex:none;border:0;cursor:pointer;font:800 13px Tajawal,sans-serif;white-space:nowrap;color:var(--ink,#2e2a24);min-height:40px;padding:6px 12px}
 .chip{margin-inline-start:auto;display:flex;align-items:center;gap:6px;background:var(--card);border-radius:99px;padding:7px 14px;font:400 21px/1 Lalezar,sans-serif;white-space:nowrap;box-shadow:0 6px 18px rgba(246,183,60,.25),inset 0 0 0 1px var(--edge);backdrop-filter:blur(8px)}
 .chip svg{width:22px;height:22px}
 .tab{display:none;padding:0 16px}.tab.on{display:block;animation:in .35s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}}
@@ -685,7 +688,7 @@ btn.addEventListener('click',()=>ask(inp.value));inp.addEventListener('keydown',
 })();
 </script>
 
-<script>(function(){var b=document.getElementById('langBtn');if(!b)return;b.textContent=window.SF_NL?'العربية':'Nederlands';b.setAttribute('dir',window.SF_NL?'rtl':'ltr');b.onclick=function(){window.sfSetLang(window.SF_NL?'ar':'nl')}})();</script>
+<script>(function(){var b=document.getElementById('langBtn');if(!b)return;b.textContent=window.SF_NL?'🌐 ع':'🌐 NL';b.title=window.SF_NL?'العربية':'Nederlands';b.setAttribute('dir',window.SF_NL?'rtl':'ltr');b.onclick=function(){window.sfSetLang(window.SF_NL?'ar':'nl')}})();</script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>

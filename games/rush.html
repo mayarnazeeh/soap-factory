@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="light" style="color-scheme:only light">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="darkreader-lock">
 <script src="../i18n.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Soap Rush</title>
@@ -787,7 +789,7 @@ function drawRider(xf){const R=riderPose(),W3=p=>xf(p[0],p[1],p[2]),Pj=p=>{const
 
 
 const TRICKS={kick:{r:1,y:0,n:'كيكفليب'},heel:{r:-1,y:0,n:'هيلفليب'},shove:{r:0,y:1,n:'شوف-إت ٣٦٠'},tre:{r:1,y:1,n:'تري فليب'},bigspin:{r:-1,y:1.5,n:'بيغ سبين فليب'}};
-const ZAID=new Image();ZAID.src='zaid.png';let facing=1,faceT=1;
+const ZAID=new Image();let facing=1,faceT=1;
 function drawBoy(){const z=0,gU=groundUnder(),sh=P(px,gU,z),s=sh[2],k=s/100;
  ctx.fillStyle=`rgba(40,25,10,${Math.max(.08,.34-(py-gU)*.1)})`;ctx.beginPath();ctx.ellipse(sh[0],sh[1],46*k*(1-Math.min(.5,(py-gU)*.15)),13*k,0,0,7);ctx.fill();
  if(inv>0&&state==='run'&&(t*14|0)%2)ctx.globalAlpha=.5;
@@ -805,7 +807,7 @@ function drawBoy(){const z=0,gU=groundUnder(),sh=P(px,gU,z),s=sh[2],k=s/100;
  if(state==='caught'){for(let i=0;i<3;i++){const a=t*4+i*2.1;ctx.fillStyle='#ffc24a';ctx.font=`${30*k|0}px sans-serif`;ctx.textAlign='center';ctx.fillText('★',hx+Math.cos(a)*30*k,hY+Math.sin(a)*8*k)}}
  return[hx,hY]}
 
-const ZA=new Image();ZA.src='zaid_atlas.png';const ZW=318,ZH=323,OX=150,OY=318;
+const ZA=new Image();const ZW=318,ZH=323,OX=150,OY=318;
 function lay(i,dx,dy,rot,px0,py0,sx,sy){ctx.save();ctx.translate(px0-OX+dx,py0-OY+dy);if(rot)ctx.rotate(rot);if(sx!==undefined)ctx.scale(sx,sy);ctx.drawImage(ZA,i*ZW,0,ZW,ZH,-px0,-py0,ZW,ZH);ctx.restore()}
 function drawZaid(){const z=0,gU=groundUnder(),sh=P(px,gU,z),s=sh[2],k=s/100;
  ctx.fillStyle=`rgba(40,25,10,${Math.max(.08,.34-(py-gU)*.1)})`;ctx.beginPath();ctx.ellipse(sh[0],sh[1],62*k*(1-Math.min(.5,(py-gU)*.15)),14*k,0,0,7);ctx.fill();
