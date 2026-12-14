@@ -18,6 +18,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#e9cfa8;color:var(--in
 .lz{font-family:Lalezar,Tajawal,sans-serif;font-weight:400}
 .hud{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) 12px 0;pointer-events:none;transition:opacity .3s;z-index:2}
 .hud.off{opacity:0}
+.lvc{font-size:13px;padding:4px 10px}.lvc b{font:400 18px/1 Lalezar,sans-serif;color:#c0561c}
 .hud .row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .chip{background:rgba(255,248,234,.92);border-radius:18px;padding:6px 12px;box-shadow:0 6px 16px rgba(90,50,20,.18),inset 0 0 0 2px rgba(255,255,255,.8);display:flex;align-items:center;gap:6px;font-weight:800;font-size:15px;white-space:nowrap}
 .score{flex-direction:column;gap:0;line-height:1;padding:6px 16px}
@@ -107,6 +108,7 @@ window.__sfEnd=function(){send('win')};addEventListener('load',function(){send('
     <div class="side">
       <div class="chip mt"><b id="hDist">0</b><span>متر</span></div>
       <div class="chip mlt" id="hMult" dir="ltr"><b>×1</b></div>
+      <div class="chip lvc"><span>مستوى</span><b id="hLvl">1</b></div>
     </div>
     <div class="side" style="align-items:flex-end">
       <button class="pbtn" id="pauseBtn" aria-label="إيقاف مؤقت">❚❚</button>
@@ -269,9 +271,10 @@ const $=s=>document.querySelector(s);
 const cv=$('#cv'),ctx=cv.getContext('2d');
 const CAMY=2.6,CAMD=5.4,LANE=1.35,WALL=2.45,WALLH=7.6,FAR=78,SEG=2;
 const LX=[-LANE,0,LANE];
-let W=0,H=0,DPR=1,DPRmax=2,F=500,HY=300,camX=0;
+let dprDone=0,W=0,H=0,DPR=1,DPRmax=2,F=500,HY=300,camX=0;
 function resize(){DPR=Math.min(DPRmax,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);F=Math.min(H*0.95,W*1.28);HY=H*0.80-CAMY*F/CAMD}
-addEventListener('resize',resize);resize();
+let rzT=0;function place(){const r=document.querySelector('#hud .row');cardY=r?Math.max(96,r.getBoundingClientRect().bottom+44):112}
+addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{resize();place()},180)});resize();setTimeout(place,50);
 const P=(x,y,z)=>{const d=Math.max(0.35,z+CAMD),s=F*fovK/d;return[W/2+(x-camX)*s,HY+(camY-y)*s,s]};
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
 const FOG=[244,214,176];
@@ -397,6 +400,8 @@ const LINES={
  bLand:['هبطة ناعمة زي الرغوة.','الحمد لله، وقفت!','يا سلام عالرغوة!'],
  bSaved:['الرغوة نجّتني!','ما صار إشي، كمّلنا!','أووف! ماشي ماشي…'],
  bCombo:['يلا كمان!','الزقاق كله بيشجّع!','حاسس حالي طاير!'],
+ bLvl:['المستوى زاد! يلا يا حج، لاحقني إذا بتقدر!','صعبت؟ أحسن، هيك التحدّي أحلى!','سرعة أكثر، تركيز أكثر. يلا!','مستوى جديد! الكنافة صارت أقرب.'],
+ hLvl:['لسا بقدر عليك يا ولد!','كل ما تسرع، بسرع وراك!','ستين سنة وأنا بلحق، مش هلّق بوقف!'],
  bOlive:['زيت زيتون للطاقة!','زيتون نابلس، ما في أطيب!','كمان زيتونة، وكمان وحدة!'],
  bCaught:['ماشي يا حج، بس التحدّي الجاي إلي!','غلبتني هالمرة… بكرا بنعيدها؟','سامحني يا حج، كانت أحلى جولة!','بساعدك ترصّ التنّور، والرهان مستمر!'],
  bPow:{shield:'رغوة! هيك بحس حالي بأمان.',magnet:'تعالوا يا زيتونات!',spring:'سبرينغ! يلا نطير فوق التنانير!'}};
@@ -412,17 +417,20 @@ const saveBest=()=>{try{localStorage.setItem('soaprush',JSON.stringify(best))}ca
 const STAR=[400,1200,2500];
 const starsFor=d=>STAR.filter(x=>d>=x).length;
 
-function reset(){t=0;dist=0;speed=10;olives=0;score=0;lane=1;prevLane=1;px=0;py=0;vy=0;slideT=0;inAir=false;magnet=0;spring=0;inv=0;chase=.92;stumble=0;hajjX=.9;objs=[];parts=[];floats=[];nextZ=34;nextMile=500;lastBSay=-9;nextPow=380+rnd(0,160);caughtT=0;lastTaunt=0;hitFlash=0;bub=null;olStreak=0;
+function reset(){t=0;dist=0;speed=10;olives=0;score=0;lane=1;prevLane=1;px=0;py=0;vy=0;slideT=0;inAir=false;magnet=0;spring=0;inv=0;chase=.92;stumble=0;hajjX=.9;objs=[];parts=[];floats=[];nextZ=34;nextMile=500;lastBSay=-9;nextPow=380+rnd(0,160);caughtT=0;lastTaunt=0;hitFlash=0;bub=null;lvl=1;olStreak=0;
  boardOn=0;boards=2;flip=0;flipEnd=0;pitch=0;land=0;combo=0;comboT=0;mult=1;onRamp=null;lookBack=0;tricks=0;nearM=0;
  for(let i=0;i<7;i++)spawnRow();say('h','hStart',3)}
 
 // ================= generation =================
 const RL=2.8,RH=1.05;
+const LVL=[0,1000,2500,5000,9000,15000,24000,36000,52000,75000];
+let lvl=1;const capOf=l=>Math.min(24,14+l*1.0);
+function lvlOf(sc){let l=1;for(let i=1;i<LVL.length;i++)if(sc>=LVL[i])l=i+1;return l}
 function speedAt(d){if(d<=487.5){const tt=(-10+Math.sqrt(100+.32*d))/.16;return 10+.16*tt}const d2=d-487.5,tt=(-16+Math.sqrt(256+.18*d2))/.09;return Math.min(22,16+.09*tt)}
 function lanesFree(n){const a=[0,1,2].sort(()=>Math.random()-.5);return a.slice(0,n)}
 function olLine(L,z0,z1,y){for(let z=z0;z<=z1;z+=1.7)objs.push({k:'olive',l:L,z,y:y||.5})}
 function spawnRow(){
- const z=nextZ,diff=clamp(z/2600,0,1),sp=speedAt(Math.max(0,z-25));
+ const z=nextZ,diff=clamp(z/5200+(lvl-1)/7,0,1.3),sp=Math.max(speed+.5,Math.min(capOf(lvl+1),speedAt(Math.max(0,z-25))));
  const gap=Math.max(sp*0.82,rnd(sp*(1.25-0.35*diff),sp*(1.7-0.45*diff)));
  const pats=[['T1',3],['T2',3+diff*3],['P1',2],['P2',diff>.08?2:0],['P3',diff>.18?1.6:0],['B3',diff>.22?1.4:0],['B1',diff>.12?1.6:0],['TP',diff>.3?2:0],['TB',diff>.38?1.8:0],['C',diff>.2?1.8:0],['ZZ',diff>.45?1.4:0],['R',z>120?2.2:0]];
  let tot=pats.reduce((a,p)=>a+p[1],0),r=Math.random()*tot,pat='T1';for(const p of pats){r-=p[1];if(r<=0){pat=p[0];break}}
@@ -445,7 +453,7 @@ function spawnRow(){
   else if(act==='beam')olLine(safe,z-6,z+1.5,.32);
   else olLine(safe,z-gap*0.62,z+(pat==='ZZ'?0:2),.5)}
  if(act==='ramp')olLine(safe,z-gap*.55,z-RL-.6,.5);
- if(z>nextPow){nextPow=z+rnd(360,560);objs.push({k:pick(['bpick','magnet','spring']),l:safe,z:z-gap*.45-(act==='ramp'?RL:0),y:.6})}
+ if(z>nextPow){nextPow=z+rnd(360,560)*(1+.07*(lvl-1));objs.push({k:pick(['bpick','magnet','spring']),l:safe,z:z-gap*.45-(act==='ramp'?RL:0),y:.6})}
  if(Math.random()<.22)objs.push({k:'arch',z:z-gap*.5});else if(Math.random()<.3)objs.push({k:'flags',z:z-gap*.5,h:hash((z*7)|0)});
  nextZ=z+gap+extra}
 
@@ -486,11 +494,12 @@ function groundAt(){let g=0;for(const o of objs){if(o.dead)continue;const rz=o.z
   if(o.k==='ramp'){const u=(dist-(o.z-RL))/RL;if(u>=0&&u<=1)g=Math.max(g,RH*u)}}return g}
 
 function update(dt){t+=dt;lastDt=dt;airT+=dt;
- if(bub){bub.t-=dt;if(bub.t<=0)bub=null}
+ if(bub){bub.t-=dt;bub.a=(bub.a||0)+dt;if(bub.t<=0)bub=null}
  floats.forEach(f=>f.t+=dt);floats=floats.filter(f=>f.t<1.1);
  if(state==='caught'){caughtT+=dt;chase=Math.min(1.25,chase+dt*1.4);hajjX=lerp(hajjX,px+.55,dt*4);lookBack=Math.min(1,lookBack+dt*4);if(inAir){vy-=26*dt;py=Math.max(0,py+vy*dt);if(py<=0)inAir=false}updParts(dt);if(caughtT>2.2)end();return}
  if(state!=='run')return;
- speed=Math.min(22,speed+dt*(speed<16?.16:.09));
+ {const cap=capOf(lvl);if(speed<cap)speed=Math.min(cap,speed+dt*(speed<16?.16:.11))}
+ {const nl=lvlOf(score);if(nl>lvl){lvl=nl;addFloat('المستوى '+lvl,2);sfx.pow();burst(px,1.2,dist+4,'spark',8);bub=Math.random()<.65?{who:'b',text:pick(LINES.bLvl),t:2.4}:{who:'h',text:pick(LINES.hLvl),t:2.4};lastHud=''}}
  const dx=speed*dt;dist+=dx;score+=dx*mult;
  const tx=LX[lane];px+=(tx-px)*Math.min(1,dt*15);
  // ground: street, ramp slope or cart roof
@@ -504,7 +513,7 @@ function update(dt){t+=dt;lastDt=dt;airT+=dt;
  if(slideT>0){pushU=-1;slideT-=dt;if(!inAir&&Math.random()<dt*30)parts.push({k:'foam',x:px+rnd(-.25,.25),y:.05,z:dist-.5,vx:rnd(-1.5,1.5),vy:rnd(.6,1.8),vz:-rnd(.5,2),t:0,life:rnd(.4,.7),r:rnd(.05,.1)})}
  boardOn=Math.max(0,boardOn-dt);if(!inAir&&slideT<=0&&!onRamp&&state==='run'){if(pushU<0){pushT-=dt;if(pushT<=0&&!objs.some(o=>solid(o)&&o.l===lane&&o.z-dist>0&&o.z-dist<9)){pushU=0;sfx.push()}}else{pushU+=dt/.8;if(pushU>=1){pushU=-1;pushT=rnd(2.2,4)}}}else pushU=-1;if(!inAir)rph+=dt*Math.PI*2*(1.7+speed*.07);if(slideT>0)rollA+=dt*16;magnet=Math.max(0,magnet-dt);spring=Math.max(0,spring-dt);inv=Math.max(0,inv-dt);hitFlash=Math.max(0,hitFlash-dt);
  comboT-=dt;if(comboT<=0&&combo>0){combo=0;mult=1}
- stumble=Math.max(0,stumble-dt);chase=Math.max(0,chase-dt/(chase>.6?5:3.2));hajjX=lerp(hajjX,px+(px>.5?-.95:.95),dt*3);
+ stumble=Math.max(0,stumble-dt);chase=Math.max(0,chase-dt/((chase>.6?5:3.2)*(1+.05*(lvl-1))));hajjX=lerp(hajjX,px+(px>.5?-.95:.95),dt*3);
  lookBack=lerp(lookBack,chase>.35?1:0,dt*5);
  olStreakT-=dt;if(olStreakT<0)olStreak=0;
  for(const o of objs)if(o.k==='cart'&&o.z-dist<34)o.z-=o.vc*dt;
@@ -869,6 +878,16 @@ function drawHajj(){if(chase<.1)return null;const c=Math.min(1,chase),z=-0.7-(1-
  ctx.strokeStyle='#141414';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(0,-190,23,6,0,0,7);ctx.stroke();ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(0,-183,24,6,0,0,Math.PI);ctx.stroke();
  ctx.fillStyle='#d39a72';ctx.beginPath();ctx.ellipse(-24,-176,4,7,0,0,7);ctx.fill();
  ctx.restore();return[gx,gy-235*k]}
+let cardY=112;
+function drawCard(b){const text=(window.__tr||String)(b.text),who=b.who;const a=Math.min(1,(b.a||0)/.18,b.t/.25);if(a<=0)return;
+ ctx.save();ctx.globalAlpha=a;ctx.font='800 15px Tajawal,sans-serif';ctx.direction=document.dir==='ltr'?'ltr':'rtl';
+ const cw=Math.min(W-24,380),maxW=cw-30;const words=text.split(' ');const lines=[];let cur='';for(const w of words){const tr=cur?cur+' '+w:w;if(ctx.measureText(tr).width>maxW&&cur){lines.push(cur);cur=w}else cur=tr}lines.push(cur);
+ const x=(W-cw)/2,y=cardY+(1-a)*-8,h=lines.length*21+34,col=who==='h'?'#b07a2a':'#e8692c';
+ ctx.fillStyle='rgba(60,30,10,.22)';rr(ctx,x,y+4,cw,h,16);ctx.fill();
+ ctx.fillStyle='rgba(255,250,240,.96)';rr(ctx,x,y,cw,h,16);ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=2.5;ctx.stroke();
+ const name=(window.__tr||String)(who==='h'?'الحج أبو صابر':'حسام');ctx.font='800 12px Tajawal,sans-serif';const nw=ctx.measureText(name).width+18;const rtl=ctx.direction==='rtl';const nx=rtl?x+cw-nw-12:x+12;
+ ctx.fillStyle=col;rr(ctx,nx,y-9,nw,20,10);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(name,nx+nw/2,y+5);
+ ctx.font='800 15px Tajawal,sans-serif';ctx.fillStyle='#2e2a24';ctx.textAlign=rtl?'right':'left';const tx=rtl?x+cw-15:x+15;lines.forEach((l,i)=>ctx.fillText(l,tx,y+31+i*21));ctx.restore()}
 function drawBubble(x,y,text,who){text=(window.__tr||String)(text);ctx.save();ctx.font='800 15px Tajawal,sans-serif';ctx.direction='rtl';ctx.textAlign='center';
  const maxW=Math.min(220,W*.6);const words=text.split(' ');const lines=[];let cur='';for(const w of words){const tr=cur?cur+' '+w:w;if(ctx.measureText(tr).width>maxW&&cur){lines.push(cur);cur=w}else cur=tr}lines.push(cur);
  const w=Math.max(...lines.map(l=>ctx.measureText(l).width))+26,h=lines.length*20+14;x=clamp(x,w/2+8,W-w/2-8);y=clamp(y-h-10,70,H-h-10);
@@ -906,8 +925,8 @@ function speedLines(){const a=clamp((speed-13)/9,0,1);if(a<=0||state!=='run')ret
  if(lines.length<26)for(let i=0;i<3;i++){const ang=rnd(0,Math.PI*2);lines.push({ang,r:rnd(.55,.8),t:0})}
  ctx.strokeStyle=`rgba(255,255,255,${.35*a})`;ctx.lineWidth=1.6;ctx.beginPath();const R=Math.hypot(W,H)*.6;
  for(const l of lines){l.t+=.05;const r0=R*(l.r+l.t*.35),r1=r0+R*.12*a;ctx.moveTo(cx+Math.cos(l.ang)*r0,cy+Math.sin(l.ang)*r0*.8);ctx.lineTo(cx+Math.cos(l.ang)*r1,cy+Math.sin(l.ang)*r1*.8)}ctx.stroke();lines=lines.filter(l=>l.t<1)}
-function draw(){camX=lerp(camX,px*.55,.12);camY=lerp(camY,CAMY+Math.max(0,py-.3)*.45,.08);fovK=lerp(fovK,1-clamp((speed-10)/12,0,1)*.08,.05);
- const shake=hitFlash>0?hitFlash*14:land*6;ctx.save();if(shake)ctx.translate(rnd(-shake,shake),rnd(-shake,shake));
+function draw(){const fk=f=>1-Math.pow(1-f,Math.min(3,lastDt*60));camX=lerp(camX,px*.55,fk(.12));camY=lerp(camY,CAMY+Math.max(0,py-.3)*.45,fk(.08));fovK=lerp(fovK,1-clamp((speed-10)/12,0,1)*.08,fk(.05));
+ ctx.save();if(hitFlash>0){const a=hitFlash*hitFlash*18;ctx.translate(Math.sin(t*48)*a,Math.cos(t*41)*a*.35)}if(land>0)ctx.translate(0,Math.sin(land/.22*Math.PI)*3);
  ctx.translate(W/2,H*.8);ctx.rotate(-roll*.035);ctx.translate(-W/2,-H*.8);
  drawWorld();
  const list=objs.map(o=>({z:o.z-dist+(o.k==='arch'?-.3:o.k==='ramp'?-RL/2:0),o}));parts.forEach(q=>list.push({z:q.z-dist,q}));list.push({z:0.01,me:1});list.sort((a,b)=>b.z-a.z);
@@ -915,20 +934,19 @@ function draw(){camX=lerp(camX,px*.55,.12);camY=lerp(camY,CAMY+Math.max(0,py-.3)
  for(const e of list){if(e.me){sb=drawBoy();continue}if(e.o)drawObj(e.o);else drawPart(e.q)}
  hb=drawHajj();
  speedLines();
- if(bub){if(bub.who==='b'&&sb)drawBubble(sb[0],sb[1],bub.text,'b');else if(bub.who==='h'){if(hb)drawBubble(hb[0],hb[1],bub.text,'h');else drawBubble(W/2,H-70,'الحج من بعيد: '+bub.text,'h')}}
  {const fl=floats.slice(-3);fl.forEach((f,i)=>{const u=f.t/1.1;ctx.save();ctx.globalAlpha=1-u*u;const sz=f.kind===2?40:f.kind===1?30:24;ctx.font=`400 ${sz}px Lalezar,Tajawal,sans-serif`;ctx.textAlign='center';ctx.direction='rtl';ctx.lineWidth=6;ctx.strokeStyle='rgba(90,40,10,.75)';
-  const y=H*.17+(fl.length-1-i)*48-u*20,x=W/2,pop=1+Math.max(0,.25-f.t)*2;ctx.translate(x,y);ctx.scale(pop,pop);ctx.strokeText(f.text,0,0);ctx.fillStyle=f.kind===2?'#ffe066':f.kind===1?'#ffb03a':'#fff';ctx.fillText(f.text,0,0);ctx.restore()})}
+  const y=Math.max(H*.2,cardY+20)+(fl.length-1-i)*44-u*20,x=W/2,pop=1+Math.max(0,.25-f.t)*2;ctx.translate(x,y);ctx.scale(pop,pop);ctx.strokeText(f.text,0,0);ctx.fillStyle=f.kind===2?'#ffe066':f.kind===1?'#ffb03a':'#fff';ctx.fillText(f.text,0,0);ctx.restore()})}
  if(hitFlash>0){ctx.fillStyle=`rgba(255,90,60,${hitFlash*.5})`;ctx.fillRect(-40,-40,W+80,H+80)}
  ctx.restore()}
 
 // ================= HUD & screens =================
 let lastHud='';
-function hud(){const sc=Math.floor(score),d=Math.floor(dist);const key=sc+'|'+olives+'|'+d+'|'+Math.ceil(boardOn)+boards+Math.ceil(magnet)+Math.ceil(spring)+'|'+Math.round(chase*20)+'|'+mult;if(key===lastHud)return;lastHud=key;
- $('#hScore').textContent=sc.toLocaleString('en-US');$('#hOl').textContent=olives;$('#hDist').textContent=d;
+function hud(){const sc=Math.floor(score),d=Math.floor(dist);const key=sc+'|'+olives+'|'+d+'|'+Math.ceil(boardOn)+boards+Math.ceil(magnet)+Math.ceil(spring)+'|'+Math.round(chase*20)+'|'+mult+'|'+lvl;if(key===lastHud)return;lastHud=key;
+ $('#hScore').textContent=sc.toLocaleString('en-US');$('#hOl').textContent=olives;$('#hDist').textContent=d;$('#hLvl').textContent=lvl;
  const m=$('#hMult');m.innerHTML='<b>×'+mult+'</b>';m.classList.toggle('on',mult>1);
  let p='';if(boardOn>0)p+=`<div class="pup"><span>🫧</span><i><u style="width:${boardOn/12*100}%"></u></i></div>`;if(magnet>0)p+=`<div class="pup mg"><span>🫒</span><i><u style="width:${magnet/10*100}%"></u></i></div>`;if(spring>0)p+=`<div class="pup sp"><span>👟</span><i><u style="width:${spring/12*100}%"></u></i></div>`;$('#pups').innerHTML=p;
  const on=chase>.12&&state==='run';$('#chase').classList.toggle('off',!on);$('#chaseBar').style.width=Math.min(100,chase*100)+'%'}
-function start(){audio();reset();state='run';$('#startScreen').classList.add('hidden');$('#endScreen').classList.add('hidden');$('#pauseScreen').classList.add('hidden');$('#hud').classList.remove('off');lastHud='';hud()}
+function start(){audio();reset();state='run';place();$('#startScreen').classList.add('hidden');$('#endScreen').classList.add('hidden');$('#pauseScreen').classList.add('hidden');$('#hud').classList.remove('off');lastHud='';hud()}
 function end(){state='over';$('#hud').classList.add('off');$('#chase').classList.add('off');
  const d=Math.floor(dist),sc=Math.floor(score),st=starsFor(d),isBest=sc>best.b;best.runs++;best.o+=olives;if(isBest)best.b=sc;best.d=Math.max(best.d,d);best.s=Math.max(best.s,st);saveBest();
  $('#endTitle').textContent=d>=STAR[2]?'هروب أسطوري!':'مسكك الحج!';
@@ -953,10 +971,10 @@ let last=performance.now(),ftAvg=16,ftN=0;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  if(!window.__manual){const t0=performance.now();if(state==='menu'){t+=dt;dist+=dt*4;while(nextZ-dist<FAR+10)spawnRow();objs=objs.filter(o=>o.z-dist>-6)}else update(dt);draw();
   // keep the frame rate high: lower the canvas resolution on slow devices
-  ftAvg=ftAvg*.95+(performance.now()-t0)*.05;if(++ftN>90){ftN=0;if(ftAvg>13&&DPRmax>1){DPRmax=Math.max(1,DPRmax-.25);resize()}}}
+  ftAvg=ftAvg*.95+(performance.now()-t0)*.05;if(!dprDone&&state==='run'&&++ftN>150){dprDone=1;if(ftAvg>13&&DPRmax>1){DPRmax=ftAvg>20?1:1.25;resize()}}}
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-window.__rush={start,act,step:(n,dt=1/60)=>{for(let i=0;i<n;i++){update(dt);if(window.__bot)bot()}draw()},objs:()=>objs.map(o=>({k:o.k,l:o.l,rz:o.z-dist})),get:()=>({state,dist,score,olives,lane,py,chase,shield:boardOn,magnet,spring,speed,mult,tricks,nearM,objs:objs.length})};
+window.__rush={start,act,bub:(who,text,tt)=>{bub={who,text,t:tt||3}},addScore:n=>{score+=n},step:(n,dt=1/60)=>{for(let i=0;i<n;i++){update(dt);if(window.__bot)bot()}draw()},objs:()=>objs.map(o=>({k:o.k,l:o.l,rz:o.z-dist})),get:()=>({lvl,state,dist,score,olives,lane,py,chase,shield:boardOn,magnet,spring,speed,mult,tricks,nearM,objs:objs.length})};
 function bot(){if(state!=='run')return;const ahead=l=>{let best=null;for(const o of objs){if(!solid(o)||o.hit||o.dead)continue;if(o.l!==l)continue;const rz=o.z-dist;if(rz<-.6)continue;const eff=o.k==='cart'?rz*(speed+o.vc)/speed:rz;if(!best||eff<best.e)best={o,e:eff}}return best};
  const score=l=>{const a=ahead(l);if(!a)return 999;if(a.o.k==='pot'||a.o.k==='beam')return a.e+30;return a.e};
  const cur=ahead(lane);const reach=speed*.42;if(py>TOP.tower)return;

@@ -110,7 +110,7 @@ body.ingame .play{display:grid}
 .basin{position:absolute;left:0;right:0;bottom:0;height:70px;width:100%}
 .bspeech{position:absolute;right:4%;left:56%;top:12px;background:var(--panel);color:var(--pink);border-radius:16px;padding:8px 12px 10px;z-index:4;box-shadow:0 5px 0 rgba(0,0,0,.2)}
 .bspeech::before{content:"";position:absolute;inset-inline-end:-9px;top:28px;border:10px solid transparent;border-inline-start-color:var(--panel);border-inline-end:0}
-#say{margin:3px 0 0;font-size:15px;line-height:1.5;font-weight:700;min-height:4.5em}
+#say{margin:3px 0 0;font-size:15px;line-height:1.5;font-weight:700;height:68px;overflow:hidden}
 .ms .bob{animation:bob 2.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-4px)}}
 .ms .eyes{animation:blink 4.2s infinite;transform-box:fill-box;transform-origin:center}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
 .ms.talking .mouth{animation:chat .16s infinite alternate;transform-box:fill-box;transform-origin:center top}@keyframes chat{to{transform:scaleY(.55)}}
@@ -370,7 +370,7 @@ function sfx(f=520,d=.12,type='sine',vol=.1){if(!ac||mute)return;try{const t=ac.
 let noiseBuf=null;function crunch(lo){if(!ac||mute)return;try{if(!noiseBuf){noiseBuf=ac.createBuffer(1,ac.sampleRate*.12,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2)}
  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noiseBuf;f.type='lowpass';f.frequency.value=(lo?250:600)+Math.random()*400;g.gain.value=lo?.35:.22;s.connect(f).connect(g).connect(ac.destination);s.start()}catch(e){}}
 function talk(el,t){el.classList.add('talking');clearTimeout(el._tt);el._tt=setTimeout(()=>el.classList.remove('talking'),Math.min(5000,t.length*26))}
-function typeInto(el,t){t=(window.__tr||String)(t);clearInterval(el._ti);el.textContent='';let i=0;el._ti=setInterval(()=>{i+=2;el.textContent=t.slice(0,i);if(i>=t.length)clearInterval(el._ti)},26)}
+function typeInto(el,t){t=(window.__tr||String)(t);clearInterval(el._ti);if(el.id==='say'){el.style.fontSize='';el.textContent=t;let fs=parseFloat(getComputedStyle(el).fontSize);while(el.scrollHeight>el.clientHeight+1&&fs>11){fs-=.5;el.style.fontSize=fs+'px'}}el.textContent='';let i=0;el._ti=setInterval(()=>{i+=2;el.textContent=t.slice(0,i);if(i>=t.length)clearInterval(el._ti)},26)}
 function say(t,m='happy',hold=3800,p=1){const now=Date.now();if(p<sayP&&now<sayUntil)return;sayP=p;sayUntil=now+hold;mood(hostM,m);typeInto($('#say'),t);talk(hostM,t);
  clearTimeout(sayT);sayT=setTimeout(()=>mood(hostM,'happy'),Math.max(hold,t.length*60))}
 function poke(el){el.classList.remove('poke');void el.getBoundingClientRect();el.classList.add('poke')}

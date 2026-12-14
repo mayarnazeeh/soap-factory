@@ -102,7 +102,7 @@ window.__sfProg=function(st){try{P.postMessage({sf:'prog',g:'s',st:st.slice()},'
 .speech{position:relative;flex:1;background:var(--panel);color:var(--pink);border-radius:18px;padding:10px 16px 12px;min-height:76px;margin-bottom:14px;box-shadow:0 6px 0 rgba(0,0,0,.18)}
 .speech::before{content:"";position:absolute;inset-inline-start:-9px;bottom:18px;border:10px solid transparent;border-inline-end-color:var(--panel);border-inline-start:0}
 .tag{display:inline-block;font:400 18px/1 Lalezar,sans-serif;color:light-dark(#4a5a26,var(--hon))}
-#say{margin:4px 0 0;font-size:16px;line-height:1.55;font-weight:700;min-height:1.55em}
+#say{margin:4px 0 0;font-size:16px;line-height:1.5;font-weight:700;height:72px;overflow:hidden}
 .ms .bob{animation:bob 2.6s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-4px)}}
 .ms .eyes{animation:blink 4.2s infinite;transform-box:fill-box;transform-origin:center}
@@ -503,7 +503,7 @@ async function speak(ids,svgEl){hush();const my=tok;if(svgEl)svgEl.classList.add
   if(u)await playURL(u,my);else{const ms=voiceOn?babble(LINES[id]||id):0;await sleep(Math.max(ms,(LINES[id]||id).length*28))}}
  if(svgEl&&my===tok)svgEl.classList.remove('talking')}
 function say(ids,m='happy',hold=3800,p=1){if(botMode)return;const now=Date.now();if(p<sayP&&now<sayUntil)return;const t=(window.__tr||String)(txt(ids));sayP=p;sayUntil=now+hold;mood(hostM,m);const el=$('#say');$('#saySR').textContent=t;
- clearInterval(typeT);el.textContent='';let i=0;speak(ids,hostM);
+ clearInterval(typeT);el.textContent=t;let fs=16;el.style.fontSize=fs+'px';while(el.scrollHeight>el.clientHeight+1&&fs>11){fs-=.5;el.style.fontSize=fs+'px'}el.textContent='';let i=0;speak(ids,hostM);
  typeT=setInterval(()=>{i+=2;el.textContent=t.slice(0,i);if(i>=t.length)clearInterval(typeT)},26);
  clearTimeout(sayT);sayT=setTimeout(()=>mood(hostM,'happy'),Math.max(hold,t.length*60))}
 function poke(svgEl){svgEl.classList.remove('poke');void svgEl.getBoundingClientRect();svgEl.classList.add('poke')}
