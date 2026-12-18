@@ -1,5 +1,5 @@
 // Soap Factory: keeps the app working offline after the first visit.
-const CACHE='soap-factory-v4';
+const CACHE='soap-factory-v5';
 const FILES=['./','./index.html','./i18n.js','./manifest.json','./icon-192.png','./icon-512.png',
  './games/saboona.html','./games/zaytouna.html','./games/tannour.html','./games/rush.html'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
