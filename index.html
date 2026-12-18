@@ -11,6 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Soap Factory">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
+<script src="config.js"></script>
 <script src="i18n.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Soap Factory</title>
@@ -706,6 +707,11 @@ async function ask(q){q=(q||'').trim();if(!q||busy)return;busy=true;btn.disabled
  let answer='';
  if(sample){try{const r=await sample(msgs,{cache:false,modelTier:'complex',onText:({text})=>{b.textContent=text;b.scrollIntoView({block:'nearest'})}});answer=(r&&r.text)||b.textContent}
   catch(e){if(e&&e.code==='not_granted')sample=null;answer=e&&e.code==='rate_limited'?'ميار تعبت شوي من كتر الأسئلة، استني دقيقة وارجعي اسألي.':offline(q)}}
+ else if(window.SF_API){try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),25000);
+   const r=await fetch(window.SF_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:turns,lang:window.SF_NL?'nl':'ar'}),signal:ctl.signal});clearTimeout(tm);
+   const d=await r.json().catch(()=>({}));
+   answer=r.ok&&d.text?d.text:(d.error==='rate_limited'?'ميار تعبت شوي من كتر الأسئلة، استني دقيقة وارجعي اسألي.':offline(q))}
+  catch(e){answer=offline(q)}}
  else answer=offline(q);
  b.classList.remove('typing');b.textContent=answer;
  hist.push({role:'user',content:q},{role:'assistant',content:answer});if(hist.length>20)hist=hist.slice(-20);

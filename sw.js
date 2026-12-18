@@ -1,6 +1,6 @@
 // Soap Factory: works offline after the first visit, and always shows the newest version when online.
-const CACHE='soap-factory-v6';
-const FILES=['./','./index.html','./i18n.js','./manifest.json','./icon-192.png','./icon-512.png',
+const CACHE='soap-factory-v8';
+const FILES=['./','./index.html','./i18n.js','./config.js','./manifest.json','./icon-192.png','./icon-512.png',
  './games/saboona.html','./games/zaytouna.html','./games/tannour.html','./games/rush.html'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(FILES.map(f=>fetch(new Request(f,{cache:'reload'})).then(r=>{if(r.ok)return c.put(f,r)}).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
